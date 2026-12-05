@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Betora Admin</title>
+<style>
+:root{--bg:#09090b;--panel:#16171a;--line:#26272e;--ink:#f4f4f6;--mute:#8d8d98;--acc:#ffb020;--ok:#2ecc71;--bad:#ff6b78}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;padding:24px;max-width:1100px;margin:0 auto}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+h1{font-size:22px}h1 b{color:var(--acc)}h2{font-size:16px;margin:28px 0 10px}
+.bar{display:flex;align-items:center;gap:12px;margin-bottom:20px}.sp{flex:1}.mute{color:var(--mute)}
+button,input{font:inherit;color:inherit}
+button{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 14px;cursor:pointer}
+button.p{background:var(--acc);color:#1a1100;border:0;font-weight:700}
+input{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:9px 12px;width:100%}
+#login{max-width:340px;margin:18vh auto;display:grid;gap:12px}#err{color:var(--bad);min-height:20px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.c{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.c small{color:var(--mute)}.c b{display:block;font-size:26px;margin-top:2px}
+.pos{color:var(--ok)}.neg{color:var(--bad)}
+.w{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse;min-width:560px}
+th,td{padding:10px 12px;text-align:right;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:500}tr:last-child td{border:0}
+.vb{display:inline-block;height:8px;border-radius:4px;background:var(--acc);vertical-align:middle;margin-right:8px}
+[hidden]{display:none!important}
+</style></head><body>
+<form id="login"><h1>Bet<b>ora</b> admin</h1><input id="pw" type="password" placeholder="Admin password" autocomplete="current-password" aria-label="Admin password"><div id="err" role="alert"></div><button class="p">Sign in</button></form>
+<div id="app" hidden>
+ <div class="bar"><h1>Bet<b>ora</b> admin</h1><span class="sp"></span><span class="mute" id="upd"></span><button id="rf">Refresh</button><button id="out">Sign out</button></div>
+ <div class="cards" id="cards"></div>
+ <h2>Games (last 30 days)</h2><div class="w"><table id="gt"></table></div>
+ <h2>Daily</h2><div class="w"><table id="dt"></table></div>
+ <p class="mute" style="margin-top:16px">All amounts are play credits (₦). “Players’ net” is credits returned minus credits wagered; the house result is the opposite. Visitors are unique per day.</p>
+</div>
+<script>
+const $=i=>document.getElementById(i),f=n=>Math.round(n).toLocaleString('en-NG');
+const N={crash:'Sky Jet',mines:'Lucky Mines',bottle:'Spin da’ Bottle',dice:'Dice Roll',coin:'Coin Flip',lobby:'Lobby / other'};
+const sg=n=>'<span class="'+(n>=0?'pos':'neg')+'">'+(n>=0?'+':'−')+'₦'+f(Math.abs(n))+'</span>';
+async function load(){
+  const k=sessionStorage.getItem('ak');if(!k){show(false);return}
+  try{
+    const r=await fetch('/api/stats',{headers:{'x-admin-key':k}});
+    if(r.status===401){sessionStorage.removeItem('ak');show(false);$('err').textContent='Wrong password.';return}
+    if(!r.ok)throw 0;render((await r.json()).days);show(true);
+  }catch(e){show(false);$('err').textContent='Could not load stats. Check the site is deployed with functions.'}
+}
+function show(on){$('app').hidden=!on;$('login').hidden=on}
+function render(days){
+  const G={};let vis=0,wag=0,ret=0,rounds=0,top=0;
+  days.forEach(d=>{vis+=d.visitors;top+=d.topups;for(const g in d.games){const x=d.games[g],t=G[g]||(G[g]={opens:0,rounds:0,wagered:0,returned:0});
+    for(const k in t)t[k]+=x[k]||0;wag+=x.wagered||0;ret+=x.returned||0;rounds+=x.rounds||0}});
+  const today=days.length?days[days.length-1]:{visitors:0,day:''};
+  const house=wag-ret;
+  $('cards').innerHTML=[['Visitors today',f(today.visitors)],['Visitors, 30 days',f(vis)],['Rounds played',f(rounds)],['Total wagered','₦'+f(wag)],['House result',sg(house)],['Top-ups clicked',f(top)]]
+    .map(c=>'<div class="c"><small>'+c[0]+'</small><b>'+c[1]+'</b></div>').join('');
+  const gk=Object.keys(G).sort((a,b)=>G[b].wagered-G[a].wagered);
+  $('gt').innerHTML='<tr><th>Game</th><th>Opens</th><th>Rounds</th><th>Wagered</th><th>Returned</th><th>House result</th></tr>'+
+    (gk.length?gk.map(g=>{const x=G[g];return '<tr><td>'+N[g]+'</td><td>'+f(x.opens)+'</td><td>'+f(x.rounds)+'</td><td>₦'+f(x.wagered)+'</td><td>₦'+f(x.returned)+'</td><td>'+sg(x.wagered-x.returned)+'</td></tr>'}).join(''):'<tr><td colspan="6" class="mute">No activity yet. Open the site and play a round.</td></tr>');
+  const mx=Math.max(1,...days.map(d=>d.visitors));
+  $('dt').innerHTML='<tr><th>Day</th><th style="text-align:left">Visitors</th><th>Rounds</th><th>Wagered</th><th>House result</th></tr>'+
+    days.slice().reverse().map(d=>{let w=0,r=0,n=0;for(const g in d.games){const x=d.games[g];w+=x.wagered;r+=x.returned;n+=x.rounds}
+      return '<tr><td>'+d.day+'</td><td style="text-align:left"><span class="vb" style="width:'+Math.round(d.visitors/mx*120)+'px"></span>'+f(d.visitors)+'</td><td>'+f(n)+'</td><td>₦'+f(w)+'</td><td>'+sg(w-r)+'</td></tr>'}).join('');
+  $('upd').textContent='Updated '+new Date().toLocaleTimeString();
+}
+$('login').onsubmit=e=>{e.preventDefault();$('err').textContent='';sessionStorage.setItem('ak',$('pw').value);$('pw').value='';load()};
+$('rf').onclick=load;$('out').onclick=()=>{sessionStorage.removeItem('ak');show(false)};
+setInterval(()=>{if(!$('app').hidden)load()},30000);load();
+</script></body></html>
