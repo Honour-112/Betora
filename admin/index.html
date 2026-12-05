@@ -30,6 +30,11 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
  <div class="cards" id="cards"></div>
  <h2>Games (last 30 days)</h2><div class="w"><table id="gt"></table></div>
  <h2>Daily</h2><div class="w"><table id="dt"></table></div>
+ <h2>Game settings</h2>
+ <div class="c" style="max-width:640px"><small>Sky Jet: how often the jet reaches 5x or higher</small>
+  <div id="cfgb" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+   <button data-m="normal">Normal (about 19% of rounds)</button><button data-m="low">Fewer (about 4%)</button><button data-m="rare">Rare (about 1%)</button></div>
+  <p class="mute" id="cfgm" style="margin-top:8px;min-height:20px"></p></div>
  <p class="mute" style="margin-top:16px">All amounts are play credits (₦). “Players’ net” is credits returned minus credits wagered; the house result is the opposite. Visitors are unique per day.</p>
 </div>
 <script>
@@ -44,7 +49,7 @@ async function load(){
     if(!r.ok)throw 0;render((await r.json()).days);show(true);
   }catch(e){show(false);$('err').textContent='Could not load stats. Check the site is deployed with functions.'}
 }
-function show(on){$('app').hidden=!on;$('login').hidden=on}
+function show(on){$('app').hidden=!on;$('login').hidden=on;if(on)loadCfg()}
 function render(days){
   const G={};let vis=0,wag=0,ret=0,rounds=0,top=0;
   days.forEach(d=>{vis+=d.visitors;top+=d.topups;for(const g in d.games){const x=d.games[g],t=G[g]||(G[g]={opens:0,rounds:0,wagered:0,returned:0});
@@ -62,6 +67,11 @@ function render(days){
       return '<tr><td>'+d.day+'</td><td style="text-align:left"><span class="vb" style="width:'+Math.round(d.visitors/mx*120)+'px"></span>'+f(d.visitors)+'</td><td>'+f(n)+'</td><td>₦'+f(w)+'</td><td>'+sg(w-r)+'</td></tr>'}).join('');
   $('upd').textContent='Updated '+new Date().toLocaleTimeString();
 }
+function mark(m){[].forEach.call($('cfgb').children,function(b){b.className=b.dataset.m===m?'p':''})}
+function loadCfg(){fetch('/api/config').then(function(r){return r.json()}).then(function(j){mark(j.crash)}).catch(function(){})}
+$('cfgb').onclick=async function(e){var b=e.target.closest('button');if(!b)return;$('cfgm').textContent='Saving…';
+  try{var r=await fetch('/api/config',{method:'POST',headers:{'Content-Type':'application/json','x-admin-key':sessionStorage.getItem('ak')||''},body:JSON.stringify({crash:b.dataset.m})});
+  if(!r.ok)throw 0;mark(b.dataset.m);$('cfgm').textContent='Saved. Players pick it up within about a minute.'}catch(x){$('cfgm').textContent='Could not save. Sign in again.'}};
 $('login').onsubmit=e=>{e.preventDefault();$('err').textContent='';sessionStorage.setItem('ak',$('pw').value);$('pw').value='';load()};
 $('rf').onclick=load;$('out').onclick=()=>{sessionStorage.removeItem('ak');show(false)};
 setInterval(()=>{if(!$('app').hidden)load()},30000);load();

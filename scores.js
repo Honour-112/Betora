@@ -34,3 +34,13 @@ function tg(a){all=a;document.getElementById('lsT').setAttribute('aria-pressed',
 document.getElementById('lsT').onclick=function(){tg(false)};document.getElementById('lsA').onclick=function(){tg(true)};
 q.oninput=draw;load();setInterval(function(){if(!document.hidden)load()},60000);
 })();
+
+(function(){
+function cfg(){fetch('/api/config').then(function(r){return r.json()}).then(function(j){window.betoraCfg=j}).catch(function(){})}
+cfg();setInterval(cfg,60000);
+var live=document.getElementById('navLive'),cas=document.getElementById('navCasino');if(!live||!cas)return;
+function closeGames(){['crback','lmback','sbback','drback','cfback'].forEach(function(id){var b=document.getElementById(id);if(b&&b.offsetParent!==null)b.click()})}
+function go(el,btn){if(!el)return;el.style.scrollMarginTop='76px';closeGames();setTimeout(function(){el.scrollIntoView({behavior:'smooth',block:'start'})},60);[live,cas].forEach(function(b){b.classList.toggle('on',b===btn)})}
+live.onclick=function(){go(document.getElementById('livescores'),live)};
+cas.onclick=function(){go(document.getElementById('rows'),cas)};
+})();

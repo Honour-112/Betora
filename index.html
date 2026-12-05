@@ -393,8 +393,8 @@ footer{margin-left:64px;padding:24px;border-top:1px solid var(--line);color:var(
   <button id="accountBtn" aria-label="Account" title="Sign in with Google">👤</button>
   <button class="free" id="free" aria-label="Free credits"><i>💵</i>Free<br>credits</button>
   <div class="sep"></div>
-  <button class="on" aria-label="Casino">🎰</button>
-  <button aria-label="Sports" data-soon="Sports">⚽</button>
+  <button class="on" id="navCasino" aria-label="Casino games">🎰</button>
+  <button id="navLive" aria-label="Livescores">⚽</button>
   <button aria-label="Bonuses" data-soon="Bonuses">🎁</button>
   <button aria-label="VIP" data-soon="VIP club">👑</button>
 </aside>
@@ -560,7 +560,7 @@ var $=function(i){return document.getElementById(i)},fmt=function(n){return Math
 var bal=10000,stake=100,busy=false;
 try{var s=localStorage.getItem('betora_bal');if(s===null)s=localStorage.getItem('kr_bal');if(s!==null&&!isNaN(+s))bal=+s}catch(e){}
 function setBal(v){bal=v;$('bal').textContent=fmt(bal);['lmbal','sbbal','drbal','cfbal'].forEach(function(id){var e=$(id);if(e)e.textContent=fmt(bal)});try{localStorage.setItem('betora_bal',bal)}catch(e){}}
-setBal(bal);
+setBal(bal);window.betoraSetBal=setBal;
 function toast(t){var e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(function(){e.classList.remove('on')},1800)}
 function topup(){setBal(10000);toast('Balance reset to ₦10,000')}
 $('reset').onclick=topup;$('free').onclick=topup;
@@ -928,7 +928,8 @@ var C={ph:'wait',t0:Date.now(),m:1,ft:0,crash:2,hist:[],bots:[],P:[{amt:0,live:0
 var NM=['v**M','T**a','R**h','y**a','V**n','a**8','A**3','K**e','D**o','S**i','M**k','O**u','B**z','J**x','N**l','E**d'],COL=['#f48fb1','#4dd0a0','#81c784','#7dd321','#90a4ae','#ffd54f','#ba68c8','#4fc3f7'];
 var LOAD=5,WAIT=1.13,SHOW=3.15,RATE=.0829; /* seconds: loader bar, plane waiting, "flew away" screen; multiplier growth per second */
 function mAt(t){return Math.exp(RATE*t)}
-function newCrash(){var r=Math.random();return Math.min(500,Math.max(1,Math.floor(97/(1-r))/100))}
+function drawCrash(){var r=Math.random();return Math.min(500,Math.max(1,Math.floor(97/(1-r))/100))}
+function newCrash(){var n=({low:2,rare:3})[window.betoraCfg&&window.betoraCfg.crash]||1,c;for(var i=0;i<n;i++){c=drawCrash();if(c<5)break}return c}
 function hcls(v){return v>=10?'h':v>=2?'m':''}
 for(var q=0;q<14;q++)C.hist.push(newCrash());
 function drawHist(){$('hist').innerHTML=C.hist.slice(0,14).map(function(v){return '<span class="hx '+hcls(v)+'">'+v.toFixed(2)+'x</span>'}).join('')}
@@ -1186,5 +1187,6 @@ signOutBtn.addEventListener("click", async () => {
 
 <script src="/t.js" defer></script>
 <script src="/scores.js" defer></script>
+<script type="module" src="/wallet.js"></script>
 </body>
 </html>
