@@ -560,7 +560,7 @@ var $=function(i){return document.getElementById(i)},fmt=function(n){return Math
 var bal=10000,stake=100,busy=false;
 try{var s=localStorage.getItem('betora_bal');if(s===null)s=localStorage.getItem('kr_bal');if(s!==null&&!isNaN(+s))bal=+s}catch(e){}
 function setBal(v){bal=v;$('bal').textContent=fmt(bal);['lmbal','sbbal','drbal','cfbal'].forEach(function(id){var e=$(id);if(e)e.textContent=fmt(bal)});try{localStorage.setItem('betora_bal',bal)}catch(e){}}
-setBal(bal);window.betoraSetBal=setBal;
+setBal(bal);window.betoraSetBal=setBal;window.betora={bal:function(){return bal},set:setBal,toast:toast,fmt:fmt,broke:broke};
 function toast(t){var e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(function(){e.classList.remove('on')},1800)}
 function topup(){setBal(10000);toast('Balance reset to ₦10,000')}
 $('reset').onclick=topup;$('free').onclick=topup;
@@ -1188,5 +1188,6 @@ signOutBtn.addEventListener("click", async () => {
 <script src="/t.js" defer></script>
 <script src="/scores.js" defer></script>
 <script type="module" src="/wallet.js"></script>
+<script src="/solitaire.js" defer></script>
 </body>
 </html>
