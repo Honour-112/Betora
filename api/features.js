@@ -10,6 +10,7 @@ async function redis(cmds) {
 const body = (req) => { let b = req.body; if (typeof b === "string") { try { b = JSON.parse(b); } catch { b = null; } } return b || {}; };
 const FB_KEY = process.env.FIREBASE_API_KEY || "AIzaSyDgVJGyAp8y6eTrhSDga0Esis53Ar-gSLQ"; // public web key
 const MODES = ["off", "testers", "all"];
+const FEATS = ["solitaire", "chess"];
 
 function adminOk(req) {
   const pw = Buffer.from(process.env.ADMIN_PASSWORD || "");
@@ -35,7 +36,7 @@ module.exports = async (req, res) => {
       if (!adminOk(req)) return res.status(401).send("Unauthorized");
       if (req.method === "POST") {
         const b = body(req), cmds = [];
-        if (MODES.includes(b.solitaire)) cmds.push(["SET", "feat:solitaire", b.solitaire]);
+        FEATS.forEach((n) => { if (MODES.includes(b[n])) cmds.push(["SET", "feat:" + n, b[n]]); });
         if (Array.isArray(b.testers)) {
           const list = b.testers.map((e) => String(e).trim().toLowerCase()).filter((e) => /^\S+@\S+$/.test(e)).slice(0, 200);
           cmds.push(["DEL", "feat:testers"]);
@@ -43,18 +44,24 @@ module.exports = async (req, res) => {
         }
         if (cmds.length) await redis(cmds);
       }
-      const [m, t] = await redis([["GET", "feat:solitaire"], ["SMEMBERS", "feat:testers"]]);
-      return res.status(200).json({ solitaire: MODES.includes(m) ? m : "off", testers: t || [] });
+      const [a, c, t] = await redis([["GET", "feat:solitaire"], ["GET", "feat:chess"], ["SMEMBERS", "feat:testers"]]);
+      return res.status(200).json({ solitaire: MODES.includes(a) ? a : "off", chess: MODES.includes(c) ? c : "off", testers: t || [] });
     }
-    const m = (await redis([["GET", "feat:solitaire"]]))[0];
-    if (m === "all") return res.status(200).json({ solitaire: true });
-    if (m === "testers") {
-      const w = await who(req);
-      if (w && w.verified && w.email) {
-        const is = (await redis([["SISMEMBER", "feat:testers", w.email.toLowerCase()]]))[0];
-        return res.status(200).json({ solitaire: is === 1 });
-      }
+    const modes = await redis(FEATS.map((n) => ["GET", "feat:" + n]));
+    const out = {};
+    let isTester = null;
+    for (let k = 0; k < FEATS.length; k++) {
+      const m = modes[k];
+      if (m === "all") out[FEATS[k]] = true;
+      else if (m === "testers") {
+        if (isTester === null) {
+          isTester = false;
+          const w = await who(req);
+          if (w && w.verified && w.email) isTester = (await redis([["SISMEMBER", "feat:testers", w.email.toLowerCase()]]))[0] === 1;
+        }
+        out[FEATS[k]] = isTester;
+      } else out[FEATS[k]] = false;
     }
-    res.status(200).json({ solitaire: false });
-  } catch (e) { console.error("features:", e); res.status(200).json({ solitaire: false }); }
+    return res.status(200).json(out);
+  } catch (e) { console.error("features:", e); res.status(200).json({ solitaire: false, chess: false }); }
 };

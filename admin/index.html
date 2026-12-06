@@ -36,9 +36,10 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
    <button data-m="normal">Normal (about 19% of rounds)</button><button data-m="low">Fewer (about 4%)</button><button data-m="rare">Rare (about 1%)</button></div>
   <p class="mute" id="cfgm" style="margin-top:8px;min-height:20px"></p></div>
  <h2>Features</h2>
- <div class="c" style="max-width:640px"><small>Solitaire Race (new game)</small>
-  <div id="fb" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button data-m="off">Off</button><button data-m="testers">Testers only</button><button data-m="all">Everyone</button></div>
-  <small style="display:block;margin-top:12px">Tester emails (one per line). They must sign in with a verified email.</small>
+ <div class="c" style="max-width:640px">
+  <small>Solitaire Race</small><div class="fb" data-f="solitaire" style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 14px"><button data-m="off">Off</button><button data-m="testers">Testers only</button><button data-m="all">Everyone</button></div>
+  <small>Chess Stress</small><div class="fb" data-f="chess" style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 14px"><button data-m="off">Off</button><button data-m="testers">Testers only</button><button data-m="all">Everyone</button></div>
+  <small style="display:block">Tester emails (one per line). They must sign in with a verified email.</small>
   <textarea id="ft" style="width:100%;min-height:90px;margin-top:6px;background:#0e0f12;border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:10px;font:inherit"></textarea>
   <div style="margin-top:8px"><button class="p" id="fs">Save</button> <span class="mute" id="fm"></span></div></div>
  <p class="mute" style="margin-top:16px">All amounts are play credits (₦). “Players’ net” is credits returned minus credits wagered; the house result is the opposite. Visitors are unique per day.</p>
@@ -78,12 +79,12 @@ function loadCfg(){fetch('/api/config').then(function(r){return r.json()}).then(
 $('cfgb').onclick=async function(e){var b=e.target.closest('button');if(!b)return;$('cfgm').textContent='Saving…';
   try{var r=await fetch('/api/config',{method:'POST',headers:{'Content-Type':'application/json','x-admin-key':sessionStorage.getItem('ak')||''},body:JSON.stringify({crash:b.dataset.m})});
   if(!r.ok)throw 0;mark(b.dataset.m);$('cfgm').textContent='Saved. Players pick it up within about a minute.'}catch(x){$('cfgm').textContent='Could not save. Sign in again.'}};
-var FM='off';
-function fmark(m){FM=m;[].forEach.call($('fb').children,function(b){b.className=b.dataset.m===m?'p':''})}
+var FM={solitaire:'off',chess:'off'};
+function fmark(){[].forEach.call(document.querySelectorAll('.fb'),function(g){[].forEach.call(g.children,function(b){b.className=b.dataset.m===FM[g.dataset.f]?'p':''})})}
 function fhead(){return{'Content-Type':'application/json','x-admin-key':sessionStorage.getItem('ak')||''}}
-function loadFeat(){fetch('/api/features',{headers:fhead()}).then(function(r){return r.json()}).then(function(j){fmark(j.solitaire);$('ft').value=(j.testers||[]).join('\n')}).catch(function(){})}
-$('fb').onclick=function(e){var b=e.target.closest('button');if(b)fmark(b.dataset.m)};
-$('fs').onclick=async function(){$('fm').textContent='Saving…';try{var r=await fetch('/api/features',{method:'POST',headers:fhead(),body:JSON.stringify({solitaire:FM,testers:$('ft').value.split(/[\s,]+/).filter(Boolean)})});if(!r.ok)throw 0;$('fm').textContent='Saved. It can take about a minute to show for players.'}catch(x){$('fm').textContent='Could not save. Sign in again.'}};
+function loadFeat(){fetch('/api/features',{headers:fhead()}).then(function(r){return r.json()}).then(function(j){FM.solitaire=j.solitaire;FM.chess=j.chess;fmark();$('ft').value=(j.testers||[]).join('\n')}).catch(function(){})}
+[].forEach.call(document.querySelectorAll('.fb'),function(g){g.onclick=function(e){var b=e.target.closest('button');if(b){FM[g.dataset.f]=b.dataset.m;fmark()}}});
+$('fs').onclick=async function(){$('fm').textContent='Saving…';try{var r=await fetch('/api/features',{method:'POST',headers:fhead(),body:JSON.stringify({solitaire:FM.solitaire,chess:FM.chess,testers:$('ft').value.split(/[\s,]+/).filter(Boolean)})});if(!r.ok)throw 0;$('fm').textContent='Saved. It can take about a minute to show for players.'}catch(x){$('fm').textContent='Could not save. Sign in again.'}};
 $('login').onsubmit=e=>{e.preventDefault();$('err').textContent='';sessionStorage.setItem('ak',$('pw').value);$('pw').value='';load()};
 $('rf').onclick=load;$('out').onclick=()=>{sessionStorage.removeItem('ak');show(false)};
 setInterval(()=>{if(!$('app').hidden)load()},30000);load();
