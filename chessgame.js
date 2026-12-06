@@ -100,7 +100,7 @@ var css=document.createElement('style');css.textContent=
 '@media(max-width:700px){.ch{left:0;bottom:58px}}';
 document.head.appendChild(css);
 var ov=document.createElement('div');ov.className='ch';ov.id='ch';ov.setAttribute('aria-label','Chess Stress game');
-ov.innerHTML='<div class="ch-w"><div class="ch-h"><button class="btn alt" id="chBack">‹ Back</button><div class="crt">CHESS<b>STRESS</b></div><span style="flex:1"></span><span class="chipb">₦<span id="chBal">0</span></span></div>'+
+ov.innerHTML='<div class="ch-w"><div class="ch-h"><button class="btn alt" id="chBack">‹ Back</button><div class="crt">CHESS<b>STRESS</b></div><span style="flex:1"></span><span class="chipb">$<span id="chBal">0</span></span></div>'+
 '<div class="ch-card" id="chPre"><b>Play Betora Bot</b><p>You play white and move first. Win by checkmate to get your payout. A draw returns your stake, and a loss or resignation loses it. Pawns promote to a queen.</p><div class="ch-lv" id="chLv"><button data-l="easy" aria-pressed="false">Easy<small>win pays 1.5×</small></button><button data-l="medium" aria-pressed="true">Medium<small>win pays 2×</small></button><button data-l="hard" aria-pressed="false">Hard<small>win pays 3×</small></button></div><div class="ch-st"><button data-v="100">100</button><button data-v="500">500</button><button data-v="1000">1,000</button><input id="chStake" type="number" inputmode="numeric" value="100" min="10" step="10" aria-label="Stake"></div><button class="btn" id="chGo" style="width:100%;margin-top:10px;padding:12px">Start game</button></div>'+
 '<div id="chGame" hidden><div class="ch-msg" id="chTop"></div><div class="ch-b" id="chB"></div><button class="btn alt" id="chRes" style="width:100%;margin-top:12px">Resign</button></div><div class="ch-msg" id="chRs"></div></div>';
 document.body.appendChild(ov);
@@ -113,9 +113,9 @@ function render(){var p=CG.pos,h='',i,x,r,f,cls,chk=(CG.st==='check'||CG.st==='m
   $('chTop').textContent=CG.over?'':CG.thinking?'Betora Bot is thinking…':(CG.st==='check'?'Check! Your move':'Your move')}
 function endGame(kind){
   CG.over=true;var n=B(),pay=0,msg,win=false;
-  if(kind==='win'){pay=Math.floor(CG.stake*MULT[CG.level]);win=true;msg='Checkmate! You won ₦'+n.fmt(pay)+'!'}
+  if(kind==='win'){pay=Math.floor(CG.stake*MULT[CG.level]);win=true;msg='Checkmate! You won $'+n.fmt(pay)+'!'}
   else if(kind==='draw'){pay=CG.stake;msg='Draw. Your stake is returned.'}
-  else msg=kind==='resign'?'You resigned and lost ₦'+n.fmt(CG.stake)+'.':'Checkmate. You lost ₦'+n.fmt(CG.stake)+'.';
+  else msg=kind==='resign'?'You resigned and lost $'+n.fmt(CG.stake)+'.':'Checkmate. You lost $'+n.fmt(CG.stake)+'.';
   if(pay)n.set(n.bal()+pay);
   var r=$('chRs');r.className='ch-msg '+(win?'w':kind==='draw'?'':'l');r.textContent=msg;
   $('chGame').hidden=true;$('chPre').hidden=false;$('chBal').textContent=n.fmt(n.bal())}
@@ -133,7 +133,7 @@ $('chB').onclick=function(e){var s=e.target.closest('[data-i]');if(!s||!CG||CG.o
   if(x>0){CG.sel=i;CG.legal.forEach(function(m){if(m.f===i&&(!CG.tg[m.t]||m.p===5))CG.tg[m.t]=m})}
   render()};
 function start(){var n=B(),s=Math.max(0,Math.floor(+$('chStake').value)||0);
-  if(s<10){n.toast('Minimum stake is ₦10');return}if(n.bal()<s){n.broke();return}
+  if(s<10){n.toast('Minimum stake is $10');return}if(n.bal()<s){n.broke();return}
   n.set(n.bal()-s);var p=setFEN('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1');
   CG={pos:p,stake:s,level:level,hist:[key(p)],last:null,sel:-1,tg:{},legal:legal(p),thinking:false,over:false,st:'ok'};
   $('chRs').textContent='';$('chPre').hidden=true;$('chGame').hidden=false;$('chBal').textContent=n.fmt(n.bal());render()}

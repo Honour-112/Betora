@@ -23,7 +23,7 @@ if (auth) {
   new MutationObserver(save).observe(balEl, { childList: true, characterData: true, subtree: true });
   onAuthStateChanged(auth, async (u) => {
     ready = false;
-    window.betoraUser = u ? { token: () => u.getIdToken() } : null;
+    window.betoraUser = u ? { token: () => u.getIdToken(), email: u.email, name: u.displayName } : null;
     window.dispatchEvent(new Event("betora-auth"));
     if (!u) { if (lastSaved !== null && window.betoraSetBal) window.betoraSetBal(10000); lastSaved = null; return; }
     try {

@@ -73,7 +73,7 @@ var css=document.createElement('style');css.textContent=
 '@media(max-width:700px){.so{left:0;bottom:58px}}';
 document.head.appendChild(css);
 var ov=document.createElement('div');ov.className='so';ov.id='so';ov.setAttribute('aria-label','Solitaire Race game');
-ov.innerHTML='<div class="so-w"><div class="so-h"><button class="btn alt" id="soBack">‹ Back</button><div class="crt">SOLITAIRE<b>RACE</b></div><span style="flex:1"></span><span class="chipb">₦<span id="soBal">0</span></span></div>'+
+ov.innerHTML='<div class="so-w"><div class="so-h"><button class="btn alt" id="soBack">‹ Back</button><div class="crt">SOLITAIRE<b>RACE</b></div><span style="flex:1"></span><span class="chipb">$<span id="soBal">0</span></span></div>'+
 '<div class="so-card" id="soPre"><b>Beat Betora Bot</b><p>You get 3 minutes on a shuffled deck. Then Betora Bot, an automated player, plays the same deal. Whoever moves more cards to the top piles wins: 2× your stake, and a tie returns it. Tap a card to move it; tap the deck to draw.</p><div class="so-stake"><button data-v="100">100</button><button data-v="500">500</button><button data-v="1000">1,000</button><input id="soStake" type="number" inputmode="numeric" value="100" min="10" step="10" aria-label="Stake"></div><button class="btn" id="soGo" style="width:100%;margin-top:10px;padding:12px">Deal &amp; start</button></div>'+
 '<div id="soGame" hidden><div class="so-info"><span id="soL">You: <b id="soSc">0</b></span><span id="soT">3:00</span><span id="soR">Betora Bot plays next</span></div><div id="soBoard"></div><button class="btn alt" id="soFin" style="width:100%;margin-top:8px">Finish round</button></div><div class="so-res" id="soRes"></div></div>';
 document.body.appendChild(ov);
@@ -87,7 +87,7 @@ function end(){
   var n=B(),me=G.me,bot=G.botScore,pay=me>bot?2*G.stake:me===bot?G.stake:0,r=$('soRes');
   if(pay)n.set(n.bal()+pay);
   r.className='so-res '+(me>bot?'w':'l');
-  r.textContent=(me>bot?'You won ₦'+n.fmt(pay)+'! ':me===bot?'Tie. Your stake is returned. ':'You lost ₦'+n.fmt(G.stake)+'. ')+'You: '+me+' cards, Betora Bot: '+bot+'.';
+  r.textContent=(me>bot?'You won $'+n.fmt(pay)+'! ':me===bot?'Tie. Your stake is returned. ':'You lost $'+n.fmt(G.stake)+'. ')+'You: '+me+' cards, Betora Bot: '+bot+'.';
   $('soGame').hidden=true;$('soPre').hidden=false;$('soBal').textContent=n.fmt(n.bal());G.busy=false;G.over=true}
 function finish(){
   if(!G||G.done)return;G.done=true;clearInterval(G.iv);G.me=score();G.busy=true;
@@ -98,7 +98,7 @@ function finish(){
     if(++i>=run.snaps.length){clearInterval(iv);setTimeout(end,700)}},150)}
 function start(){
   var n=B(),s=Math.max(0,Math.floor(+$('soStake').value)||0);
-  if(s<10){n.toast('Minimum stake is ₦10');return}
+  if(s<10){n.toast('Minimum stake is $10');return}
   if(n.bal()<s){n.broke();return}
   n.set(n.bal()-s);G=deal();G.init=JSON.stringify(G);G.stake=s;G.left=180;G.done=false;G.over=false;G.busy=false;
   $('soRes').textContent='';$('soPre').hidden=true;$('soGame').hidden=false;$('soFin').disabled=false;$('soR').textContent='Betora Bot plays next';$('soBal').textContent=n.fmt(n.bal());
