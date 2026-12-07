@@ -1,3 +1,4 @@
+const { computeHouseTodayAndCheckAlert } = require("./_shared");
 const DB_URL = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
 const DB_TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
 async function redis(cmds) {
@@ -37,6 +38,6 @@ module.exports = async (req, res) => {
   for (const g in agg) for (const f in agg[g]) if (agg[g][f]) cmds.push(["HINCRBY", gk, g + ":" + f, Math.round(agg[g][f])]);
   if (topups) cmds.push(["HINCRBY", gk, "topups", topups]);
   cmds.push(["EXPIRE", gk, KEEP]);
-  try { await redis(cmds); res.status(200).send("ok"); }
+  try { await redis(cmds); await computeHouseTodayAndCheckAlert(); res.status(200).send("ok"); }
   catch (e) { console.error("track:", e); res.status(500).send("error"); }
 };

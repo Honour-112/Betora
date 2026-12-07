@@ -49,7 +49,11 @@ var COINS={
 };
 var DEP_ORDER=['BTC','ETH','SOL','STABLE'];
 var WD_ORDER=['BTC','ETH','SOL','STABLE'];
-var dc='BTC',wc='BTC',paused=false;
+var dc='BTC',wc='BTC',paused=false,hasWithdrawn=false;
+function wdKey(){var u=window.betoraUser||{};return 'betora_wd_'+(u.email||'p')}
+function syncLocalWd(){try{if(localStorage.getItem(wdKey())==='1')hasWithdrawn=true}catch(e){}}
+function markWdDone(){hasWithdrawn=true;try{localStorage.setItem(wdKey(),'1')}catch(e){}}
+function minWd(){return hasWithdrawn?20:50}
 
 function money(n){return '$'+Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
 
@@ -279,6 +283,7 @@ var css=document.createElement('style');css.textContent=
 '.ac-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;font-size:14px}.ac-row span:first-child{color:var(--mute,#8d8d98)}'+
 '.ac-msg{min-height:22px;text-align:center;font-weight:600;margin-top:10px}.ac-msg.w{color:#2ecc71}.ac-msg.l{color:#ff6b78}'+
 '.ac-tx{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line,#26272e);font-size:14px}.ac-tx:last-child{border:0}.ac-tx small{display:block;color:var(--mute,#8d8d98)}'+
+'.ac-note{background:#211908;border:1px solid #593e0a;color:#ffd36b;border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.45;margin-top:0;margin-bottom:12px}'+
 
 /* Deposit Funds panel matching reference layout + homepage palette */
 '.dp-shell{background:var(--panel,#16171a);border:1px solid var(--line,#26272e);border-radius:20px;padding:18px;box-shadow:0 18px 50px rgba(0,0,0,.45),inset 0 1px 0 rgba(0,230,118,.12)}'+
@@ -372,9 +377,10 @@ ov.innerHTML='<svg width="0" height="0" style="position:absolute" aria-hidden="t
     '</div>'+
   '</div>'+
   '<div id="acWithdraw" hidden>'+
+    '<div class="ac-note"><strong>Withdrawal policy:</strong> Minimum withdrawal is <b>$50.00</b> for your first withdrawal and <b>$20.00</b> for subsequent withdrawals, due to frequent withdrawal requests from users.</div>'+
     '<div class="ac-card"><h4>1. Withdrawal currency</h4>'+coinBtns('acWc',WD_ORDER)+'</div>'+
     '<div class="ac-card"><h4>2. Your address</h4><input class="ac-in" id="acWa" type="text" placeholder="Paste your address" autocomplete="off" aria-label="Withdrawal address"></div>'+
-    '<div class="ac-card"><h4>3. Amount in USD ($10 to $50 per withdrawal · min $50 balance)</h4><input class="ac-in" id="acWm" type="number" inputmode="decimal" value="20" min="10" max="50" aria-label="Withdrawal amount in USD"><div class="ac-row"><span>Minimum balance required</span><b>$50.00</b></div><div class="ac-row"><span>Fee</span><b id="acWf"></b></div><div class="ac-row"><span>You receive</span><b id="acWn"></b></div></div>'+
+    '<div class="ac-card"><h4 id="acWh">3. Amount in USD (min $50.00 first withdrawal)</h4><input class="ac-in" id="acWm" type="number" inputmode="decimal" value="50" min="50" aria-label="Withdrawal amount in USD"><div class="ac-row"><span>Minimum required</span><b id="acWmin">$50.00</b></div><div class="ac-row"><span>Fee</span><b id="acWf"></b></div><div class="ac-row"><span>You receive</span><b id="acWn"></b></div></div>'+
     '<button class="ac-b p" id="acWgo" style="width:100%;margin-top:12px">Request withdrawal</button><div class="ac-msg" id="acWmsg"></div>'+
   '</div>'+
   '<div id="acHist" hidden><div class="ac-card" id="acList"></div></div>'+
@@ -387,7 +393,7 @@ function view(v){
   ov.dataset.v=v;
   if(v==='Home')home();
   if(v==='Deposit')dep();
-  if(v==='Withdraw'){wd();load()}
+  if(v==='Withdraw'){syncLocalWd();if(+$('acWm').value<minWd())$('acWm').value=minWd();wd();load()}
   if(v==='Hist')load();
 }
 function home(){
@@ -427,19 +433,24 @@ function dep(){
   [].forEach.call($('acDq').children,function(b){b.classList.toggle('on',+b.dataset.v===usd)});
 }
 function wd(){
-  var m=COINS[wc],usd=+$('acWm').value||0,fee=Math.round(usd*m.fee*100)/100,bal=B().bal();
+  var m=COINS[wc],min=minWd(),usd=+$('acWm').value||0,fee=Math.round(usd*m.fee*100)/100,bal=B().bal();
+  $('acWh').textContent='3. Amount in USD (min '+money(min)+(hasWithdrawn?' subsequent withdrawal)':' first withdrawal)');
+  $('acWm').min=min;
+  $('acWmin').textContent=money(min)+(hasWithdrawn?' (Subsequent)':' (First withdrawal)');
   $('acWf').textContent=money(fee)+' ('+(m.fee*100).toFixed(1)+'%)';
   $('acWn').textContent=money(Math.max(0,usd-fee));
-  var low=bal<50;
+  var low=bal<min;
   $('acWgo').disabled=paused||low;
   if(paused){$('acWmsg').className='ac-msg l';$('acWmsg').textContent='Withdrawals are paused right now.'}
-  else if(low){$('acWmsg').className='ac-msg l';$('acWmsg').textContent='You need at least $50.00 in your balance to withdraw (current: '+money(bal)+').'}
-  else if($('acWmsg').textContent==='Withdrawals are paused right now.'||$('acWmsg').textContent.indexOf('You need at least $50.00')===0)$('acWmsg').textContent='';
+  else if(low){$('acWmsg').className='ac-msg l';$('acWmsg').textContent='You need at least '+money(min)+' in your balance '+(hasWithdrawn?'for subsequent withdrawals':'for your first withdrawal')+' (current: '+money(bal)+').'}
+  else if($('acWmsg').textContent==='Withdrawals are paused right now.'||$('acWmsg').textContent.indexOf('You need at least ')===0)$('acWmsg').textContent='';
 }
 function load(){
   if(!window.betoraUser)return;
   api('GET').then(function(j){
-    paused=!j.withdrawals;if(ov.dataset.v==='Withdraw')wd();
+    paused=!j.withdrawals;
+    if(j.hasWithdrawn||(j.tx&&j.tx.some(function(t){return t.type==='withdraw'})))markWdDone();
+    if(ov.dataset.v==='Withdraw'){if(+$('acWm').value<minWd())$('acWm').value=minWd();wd()}
     $('acList').innerHTML=j.tx&&j.tx.length?j.tx.map(function(t){
       return '<div class="ac-tx"><div><b>'+(t.type==='deposit'?'Deposit':'Withdrawal')+' · '+t.coin+'</b><small>'+new Date(t.t).toLocaleString()+' · '+t.status+'</small></div><b>'+(t.type==='deposit'?'+':'−')+money(t.usd)+'</b></div>';
     }).join(''):'<p class="mute">No transactions yet.</p>';
@@ -493,11 +504,11 @@ $('acDgo').onclick=function(){
   if(!(usd>=20)){m.className='ac-msg l';m.textContent='Minimum deposit is $20';return}
   $('acDgo').disabled=true;
   api('POST',{type:'deposit',coin:dc,usd:usd}).then(function(j){
-    if(j&&j.rec&&typeof j.rec.usd==='number'){
+    if(j&&j.rec&&j.rec.credited&&typeof j.rec.usd==='number'){
       B().set(B().bal()+j.rec.usd);
-      m.className='ac-msg w';m.textContent='Deposit recorded: '+money(j.rec.usd)+' credits.';
+      m.className='ac-msg w';m.textContent='Deposit credited: '+money(j.rec.usd)+'.';
     }else{
-      m.className='ac-msg w';m.textContent='Deposit submitted! Send '+$('acDx').textContent.replace('≈ ','')+' to the address above.';
+      m.className='ac-msg w';m.textContent='Deposit recorded! Send '+$('acDx').textContent.replace('≈ ','')+' to the address above. Credits are added after confirmation.';
     }
   }).catch(function(){
     m.className='ac-msg w';m.textContent='Ready for transfer: send '+$('acDx').textContent.replace('≈ ','')+' to the address above.';
@@ -505,20 +516,23 @@ $('acDgo').onclick=function(){
 };
 
 $('acWgo').onclick=function(){
-  var usd=+$('acWm').value,m=$('acWmsg'),a=$('acWa').value.trim();
-  if(B().bal()<50){m.className='ac-msg l';m.textContent='You need at least $50.00 in your balance to withdraw';return}
-  if(!(usd>=10&&usd<=50)){m.className='ac-msg l';m.textContent='Withdrawals are $10 to $50';return}
+  var usd=+$('acWm').value,m=$('acWmsg'),a=$('acWa').value.trim(),min=minWd();
+  if(paused){m.className='ac-msg l';m.textContent='Withdrawals are paused right now.';return}
+  if(B().bal()<min){m.className='ac-msg l';m.textContent='You need at least '+money(min)+' in your balance '+(hasWithdrawn?'for subsequent withdrawals':'for your first withdrawal');return}
+  if(!(usd>=min)){m.className='ac-msg l';m.textContent='Minimum withdrawal is '+money(min)+(hasWithdrawn?' for subsequent withdrawals':' for your first withdrawal');return}
   if(B().bal()<usd){m.className='ac-msg l';m.textContent='Not enough credits';return}
   if(a.length<10){m.className='ac-msg l';m.textContent='Enter a valid address';return}
   $('acWgo').disabled=true;
   api('POST',{type:'withdraw',coin:wc,usd:usd,address:a}).then(function(j){
+    markWdDone();
     if(j&&j.rec){
       B().set(B().bal()-j.rec.usd);
       m.className='ac-msg w';m.textContent='Request submitted. Fee '+money(j.rec.fee)+', you receive '+money(j.rec.net)+'.';
     }else{
       m.className='ac-msg w';m.textContent='Withdrawal request submitted.';
     }
-  }).catch(function(e){m.className='ac-msg l';m.textContent=e.message}).then(function(){$('acWgo').disabled=paused||B().bal()<50});
+    wd();
+  }).catch(function(e){m.className='ac-msg l';m.textContent=e.message}).then(function(){$('acWgo').disabled=paused||B().bal()<minWd()});
 };
 
 function open(){ov.classList.add('on');view('Home')}

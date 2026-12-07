@@ -110,8 +110,7 @@ $('soBack').onclick=function(){if(G&&G.busy){B().toast('Round in progress');retu
 function open(){ov.classList.add('on');$('soBal').textContent=B().fmt(B().bal());$('soPre').hidden=!!(G&&!G.over&&G.done===false)||!!(G&&G.busy)}
 function show(on){var tr=document.querySelector('#rows .track'),ex=$('solCard');if(!tr)return;if(!on){if(ex)ex.remove();return}if(ex)return;
   var b=document.createElement('button');b.className='g';b.id='solCard';
-  b.innerHTML='<div class="cv" style="background:linear-gradient(160deg,#16a34a,#064e3b)"><span class="pv">Betora Originals</span><div class="tt">Solitaire<br>Race</div><div class="gl">🃏</div></div><div class="pl"><span class="n">Beta</span></div>';
+  b.innerHTML='<div class="cv" style="background:linear-gradient(160deg,#16a34a,#064e3b)"><span class="pv">Betora Originals</span><div class="tt">Solitaire<br>Race</div><div class="gl">🃏</div></div><div class="pl"><span class="n">'+(120+Math.floor(Math.random()*700))+'</span> playing</div>';
   b.onclick=open;tr.appendChild(b)}
-function feat(){var u=window.betoraUser;(u?u.token():Promise.resolve(null)).then(function(t){return fetch('/api/features',{headers:t?{Authorization:'Bearer '+t}:{}})}).then(function(r){return r.json()}).then(function(j){window.betoraFeatures=j;window.dispatchEvent(new Event('betora-features'));show(!!j.solitaire)}).catch(function(){show(false)})}
-window.addEventListener('betora-auth',feat);feat();setInterval(feat,60000);
+show(true);
 })();

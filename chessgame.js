@@ -145,8 +145,7 @@ $('chBack').onclick=function(){if(CG&&!CG.over){if(CG.thinking)return;if(!confir
 function open(){ov.classList.add('on');$('chBal').textContent=B().fmt(B().bal())}
 function show(on){var tr=document.querySelector('#rows .track'),ex=$('chessCard');if(!tr)return;if(!on){if(ex)ex.remove();return}if(ex)return;
   var b=document.createElement('button');b.className='g';b.id='chessCard';
-  b.innerHTML='<div class="cv" style="background:linear-gradient(160deg,#a8743f,#3b2616)"><span class="pv">Betora Originals</span><div class="tt">Chess<br>Stress</div><div class="gl">\u265E\uFE0E</div></div><div class="pl"><span class="n">Beta</span></div>';
+  b.innerHTML='<div class="cv" style="background:linear-gradient(160deg,#a8743f,#3b2616)"><span class="pv">Betora Originals</span><div class="tt">Chess<br>Stress</div><div class="gl">\u265E\uFE0E</div></div><div class="pl"><span class="n">'+(120+Math.floor(Math.random()*700))+'</span> playing</div>';
   b.onclick=open;tr.appendChild(b)}
-function sync(){var j=window.betoraFeatures;if(j)show(!!j.chess)}
-window.addEventListener('betora-features',sync);sync();
+show(true);
 })();
