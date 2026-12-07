@@ -11,7 +11,7 @@ async function redis(cmds) {
   if (!r.ok) throw new Error("db " + r.status);
   return (await r.json()).map((x) => x.result);
 }
-const GAMES = ["crash", "mines", "bottle", "dice", "coin", "lobby"];
+const GAMES = ["crash", "mines", "bottle", "dice", "coin", "solitaire", "chess", "lobby"];
 const KEEP = 60 * 60 * 24 * 40;
 
 module.exports = async (req, res) => {
