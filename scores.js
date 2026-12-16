@@ -10,6 +10,7 @@ var css=document.createElement('style');css.textContent=
 '.ls-t{color:var(--mute);font-size:12px}.ls-m.lv .ls-t{color:var(--ok);font-weight:700}.ls-m.lv .ls-s{color:var(--ok)}'+
 '.ls-h,.ls-a{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'+
 '.ls-tg{margin-right:6px}.ls-tg[aria-pressed=true]{background:var(--acc);color:#1a1100;border-color:var(--acc);font-weight:700}.ls-dot{width:8px;height:8px;border-radius:50%;background:var(--ok)}.ls-msg{padding:22px;color:var(--mute);text-align:center}'+
+'html[data-theme=light] .ls-sec{background:#eef1f6}html[data-theme=light] .ls-lg{background:#f7f8fb}'+
 '@media(max-width:480px){.ls-m{grid-template-columns:44px 1fr 48px 1fr;padding:9px 10px}}';
 document.head.appendChild(css);
 el.innerHTML='<div class="rh"><span class="ic">⚽</span><h2>Livescores</h2><span style="flex:1"></span><button class="chipb ls-tg" id="lsT" aria-pressed="true">Top matches</button><button class="chipb ls-tg" id="lsA" aria-pressed="false">All matches</button><input class="ls-q" id="lsq" type="search" placeholder="Search team or league" aria-label="Search team or league"></div><div class="ls-box" id="lsb"><div class="ls-msg">Loading scores…</div></div><p class="more" id="lsn" style="margin-top:8px;font-size:12px"></p>';
@@ -36,7 +37,7 @@ q.oninput=draw;load();setInterval(function(){if(!document.hidden)load()},60000);
 })();
 
 (function(){
-function cfg(){fetch('/api/config').then(function(r){return r.json()}).then(function(j){window.betoraCfg=j}).catch(function(){})}
+function cfg(){fetch('/api/config').then(function(r){return r.json()}).then(function(j){window.betoraCfg=j;window.dispatchEvent(new Event('betora-cfg'))}).catch(function(){})}
 cfg();setInterval(cfg,60000);
 var live=document.getElementById('navLive'),cas=document.getElementById('navCasino');if(!live||!cas)return;
 function closeGames(){['crback','lmback','sbback','drback','cfback'].forEach(function(id){var b=document.getElementById(id);if(b&&b.offsetParent!==null)b.click()})}

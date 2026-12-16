@@ -7,7 +7,8 @@ module.exports = async (req, res) => {
     if (!u) return res.status(401).json({ error: "Sign in first" });
     const key = "u:" + u.uid;
     const baseCmds = [
-      ["HSET", key, "email", u.email, "name", u.name],
+      ["HSET", key, "email", u.email],
+      ["HSET", key, "name", u.name],
       ["HSETNX", key, "created", String(u.created)],
       ["HSETNX", key, "startBal", "10000"],
       ["SADD", "players", u.uid],

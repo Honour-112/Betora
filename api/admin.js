@@ -15,10 +15,26 @@ function parseList(arr) {
   }).filter(Boolean);
 }
 
+async function updateListItem(listKey, id, updater) {
+  const raw = (await redis([["LRANGE", listKey, 0, 199]]))[0] || [];
+  for (let i = 0; i < raw.length; i++) {
+    let item = null;
+    try { item = JSON.parse(raw[i]); } catch {}
+    if (item && item.id === id) {
+      const next = updater(item);
+      if (!next) return { found: true, changed: false, item };
+      await redis([["LSET", listKey, i, JSON.stringify(next)]]);
+      return { found: true, changed: true, item: next };
+    }
+  }
+  return { found: false, changed: false, item: null };
+}
+
 async function gatherAdminData() {
   const day = new Date().toISOString().slice(0, 10);
-  const [wdRaw, rawAlert, uids, rawDeposits, rawWithdrawals, rawTodayG] = await redis([
+  const [wdRaw, resetRaw, rawAlert, uids, rawDeposits, rawWithdrawals, rawTodayG] = await redis([
     ["GET", "cfg:withdrawals"],
+    ["GET", "cfg:reset"],
     ["GET", "cfg:alert"],
     ["SMEMBERS", "players"],
     ["LRANGE", "adm:deposits", 0, 99],
@@ -27,6 +43,7 @@ async function gatherAdminData() {
   ]);
 
   const withdrawalsOn = wdRaw !== "0";
+  const resetOn = resetRaw !== "0";
   let alertCfg = { phone: "", threshold: 500, enabled: true, lastSentAt: 0 };
   try {
     if (rawAlert) alertCfg = { ...alertCfg, ...JSON.parse(rawAlert) };
@@ -78,6 +95,7 @@ async function gatherAdminData() {
 
   return {
     withdrawalsOn,
+    resetOn,
     users,
     topWinners,
     deposits: parseList(rawDeposits),
@@ -112,6 +130,61 @@ module.exports = async (req, res) => {
       if (typeof b.withdrawals === "boolean") {
         await redis([["SET", "cfg:withdrawals", b.withdrawals ? "1" : "0"]]);
         return res.status(200).json({ ok: true, withdrawalsOn: b.withdrawals });
+      }
+
+      if (typeof b.resetOn === "boolean") {
+        await redis([["SET", "cfg:reset", b.resetOn ? "1" : "0"]]);
+        return res.status(200).json({ ok: true, resetOn: b.resetOn });
+      }
+
+      if (b.depositAction && b.depositAction.id) {
+        const { id, action } = b.depositAction;
+        if (action !== "approve" && action !== "reject") return res.status(400).json({ error: "Bad action" });
+        const status = action === "approve" ? "approved" : "rejected";
+        const r = await updateListItem("adm:deposits", id, (item) => {
+          if (item.status !== "pending") return null;
+          return { ...item, status, credited: action === "approve" };
+        });
+        if (!r.found) return res.status(404).json({ error: "Deposit not found" });
+        if (r.changed && r.item.uid) {
+          const uKey = "u:" + r.item.uid;
+          await updateListItem("tx:" + r.item.uid, id, (t) => ({ ...t, status, credited: action === "approve" }));
+          if (action === "approve") {
+            const rawBal = (await redis([["HGET", uKey, "bal"]]))[0];
+            const curBal = rawBal !== null && rawBal !== undefined ? Number(rawBal) : 10000;
+            const nextBal = Math.floor(curBal + Number(r.item.usd || 0));
+            await redis([
+              ["HSET", uKey, "bal", String(nextBal)],
+              ["HINCRBYFLOAT", uKey, "deposited", String(Number(r.item.usd || 0))],
+            ]);
+          }
+        }
+        return res.status(200).json({ ok: true, item: r.item });
+      }
+
+      if (b.withdrawAction && b.withdrawAction.id) {
+        const { id, action } = b.withdrawAction;
+        if (action !== "paid" && action !== "reject") return res.status(400).json({ error: "Bad action" });
+        const status = action === "paid" ? "paid" : "rejected";
+        const r = await updateListItem("adm:withdrawals", id, (item) => {
+          if (item.status !== "pending") return null;
+          return { ...item, status };
+        });
+        if (!r.found) return res.status(404).json({ error: "Withdrawal not found" });
+        if (r.changed && r.item.uid) {
+          const uKey = "u:" + r.item.uid;
+          await updateListItem("tx:" + r.item.uid, id, (t) => ({ ...t, status }));
+          if (action === "reject") {
+            const rawBal = (await redis([["HGET", uKey, "bal"]]))[0];
+            const curBal = rawBal !== null && rawBal !== undefined ? Number(rawBal) : 0;
+            const nextBal = Math.floor(curBal + Number(r.item.usd || 0));
+            await redis([
+              ["HSET", uKey, "bal", String(nextBal)],
+              ["HINCRBYFLOAT", uKey, "withdrawn", String(-Number(r.item.usd || 0))],
+            ]);
+          }
+        }
+        return res.status(200).json({ ok: true, item: r.item });
       }
 
       if (b.alertPhone !== undefined || b.alertThreshold !== undefined || b.alertEnabled !== undefined) {

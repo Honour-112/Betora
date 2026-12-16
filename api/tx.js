@@ -39,7 +39,8 @@ module.exports = async (req, res) => {
       if (!Number.isFinite(usd) || usd <= 0 || usd > 1e7) return res.status(400).json({ error: "Invalid amount" });
 
       const baseCmds = [
-        ["HSET", uKey, "email", u.email, "name", u.name],
+        ["HSET", uKey, "email", u.email],
+        ["HSET", uKey, "name", u.name],
         ["HSETNX", uKey, "created", String(u.created)],
         ["HSETNX", uKey, "startBal", "10000"],
         ["SADD", "players", u.uid],

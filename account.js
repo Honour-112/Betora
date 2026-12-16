@@ -326,6 +326,18 @@ var css=document.createElement('style');css.textContent=
 '.dp-copy:hover{filter:brightness(1.07)}'+
 '.dp-go{width:100%;margin-top:12px;padding:13px;border-radius:12px;background:#00e676;color:#061a0e;font:800 15px Inter,sans-serif}'+
 '.dp-go:hover{filter:brightness(1.07)}.dp-go:disabled{opacity:.5}'+
+'html[data-theme=light] .ac{background:radial-gradient(120% 60% at 50% 0,#ffffff,var(--bg,#f3f4f8) 60%,var(--bg,#f3f4f8))}'+
+'html[data-theme=light] .ac-t:hover{background:#eef1f6}'+
+'html[data-theme=light] .ac-coins button,html[data-theme=light] .ac-in,html[data-theme=light] .ac-q button,html[data-theme=light] .dp-amt,html[data-theme=light] .dp-addr{background:#f7f8fb}'+
+'html[data-theme=light] .ac-coins button[aria-pressed=true]{background:#fff7e6}'+
+'html[data-theme=light] .dp-shell{box-shadow:0 14px 40px rgba(0,0,0,.08)}'+
+'html[data-theme=light] .dp-badge,html[data-theme=light] .dp-net,html[data-theme=light] #acDeposit .ac-coins button[aria-pressed=true]{background:#e8f9ef;color:#0a6b35;border-color:#7adca6}'+
+'html[data-theme=light] .dp-pill,html[data-theme=light] .dp-qrbox,html[data-theme=light] .dp-pre{background:#eef2f7}'+
+'html[data-theme=light] .dp-pill b,html[data-theme=light] .dp-min,html[data-theme=light] .dp-conv b{color:#0f8c46}'+
+'html[data-theme=light] .dp-qrin{background:#f6f8fb;border-color:#dde1ea}'+
+'html[data-theme=light] .dp-x{background:#eef1f6;color:#0f8c46}'+
+'html[data-theme=light] .dp-warn{background:#fff7e6;border-color:#f5c26b;color:#9a5b00}'+
+'html[data-theme=light] .ac-note{background:#fff8eb;border-color:#f5c26b;color:#7a4b00}'+
 '@media(max-width:700px){.ac{left:0;bottom:58px}}';
 document.head.appendChild(css);
 
@@ -396,7 +408,14 @@ function view(v){
   if(v==='Withdraw'){syncLocalWd();if(+$('acWm').value<minWd())$('acWm').value=minWd();wd();load()}
   if(v==='Hist')load();
 }
+function syncReset(){
+  var off=!!(window.betoraCfg&&window.betoraCfg.reset===false);
+  $('acTop').hidden=off;
+  $('acTx').style.gridColumn=off?'1 / -1':'';
+}
+window.addEventListener('betora-cfg',syncReset);
 function home(){
+  syncReset();
   var u=window.betoraUser||{};
   $('acBal').textContent=money(B().bal());
   var n=u.name||(u.email||'Player').split('@')[0];
@@ -476,7 +495,7 @@ $('acDa').oninput=dep;$('acWm').oninput=wd;
 $('acDep').onclick=function(){$('acDm').textContent='';view('Deposit')};
 $('acWd').onclick=function(){$('acWmsg').textContent='';view('Withdraw')};
 $('acTx').onclick=function(){view('Hist')};
-$('acTop').onclick=function(){B().set(10000);B().toast('Play credits reset to $10,000');home()};
+$('acTop').onclick=function(){if(window.betoraCfg&&window.betoraCfg.reset===false)return;B().set(10000);B().toast('Play credits reset to $10,000');home()};
 $('acOut').onclick=function(){var s=document.getElementById('authSignOut');if(s)s.click();ov.classList.remove('on')};
 $('acBack').onclick=function(){if(ov.dataset.v&&ov.dataset.v!=='Home')view('Home');else ov.classList.remove('on')};
 $('acDxClose').onclick=function(){view('Home')};
@@ -510,8 +529,8 @@ $('acDgo').onclick=function(){
     }else{
       m.className='ac-msg w';m.textContent='Deposit recorded! Send '+$('acDx').textContent.replace('≈ ','')+' to the address above. Credits are added after confirmation.';
     }
-  }).catch(function(){
-    m.className='ac-msg w';m.textContent='Ready for transfer: send '+$('acDx').textContent.replace('≈ ','')+' to the address above.';
+  }).catch(function(e){
+    m.className='ac-msg l';m.textContent=(e&&e.message)||'Could not submit deposit request. Please try again.';
   }).then(function(){$('acDgo').disabled=false});
 };
 
@@ -523,7 +542,9 @@ $('acWgo').onclick=function(){
   if(B().bal()<usd){m.className='ac-msg l';m.textContent='Not enough credits';return}
   if(a.length<10){m.className='ac-msg l';m.textContent='Enter a valid address';return}
   $('acWgo').disabled=true;
-  api('POST',{type:'withdraw',coin:wc,usd:usd,address:a}).then(function(j){
+  Promise.resolve(window.betoraFlushWallet&&window.betoraFlushWallet()).then(function(){
+    return api('POST',{type:'withdraw',coin:wc,usd:usd,address:a});
+  }).then(function(j){
     markWdDone();
     if(j&&j.rec){
       B().set(B().bal()-j.rec.usd);
@@ -535,7 +556,11 @@ $('acWgo').onclick=function(){
   }).catch(function(e){m.className='ac-msg l';m.textContent=e.message}).then(function(){$('acWgo').disabled=paused||B().bal()<minWd()});
 };
 
-function open(){ov.classList.add('on');view('Home')}
-document.addEventListener('click',function(e){if(e.target.closest('#accountBtn')&&window.betoraUser){e.stopImmediatePropagation();e.preventDefault();open()}},true);
+function open(startView){syncReset();ov.classList.add('on');view(startView||'Home')}
+window.betoraOpenDeposit=function(){
+  if(window.betoraUser){$('acDm').textContent='';open('Deposit');return}
+  if(window.betoraRequireAuth)window.betoraRequireAuth(function(){$('acDm').textContent='';open('Deposit')});
+};
+document.addEventListener('click',function(e){if(e.target.closest('#accountBtn')&&window.betoraUser){e.stopImmediatePropagation();e.preventDefault();open('Home')}},true);
 setInterval(function(){if(ov.classList.contains('on')&&ov.dataset.v==='Home')home()},2000);
 })();

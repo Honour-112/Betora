@@ -3,38 +3,47 @@
 <meta name="robots" content="noindex,nofollow"><title>Betora Admin</title>
 <style>
 :root{--bg:#09090b;--panel:#16171a;--line:#26272e;--ink:#f4f4f6;--mute:#8d8d98;--acc:#ffb020;--ok:#2ecc71;--bad:#ff6b78}
+html[data-theme=light]{--bg:#f3f4f8;--panel:#ffffff;--line:#dde1ea;--ink:#11131a;--mute:#5b6270;--acc:#f59e0b;--ok:#16a34a;--bad:#dc2626}
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;padding:24px;max-width:1100px;margin:0 auto}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 h1{font-size:22px}h1 b{color:var(--acc)}h2{font-size:16px;margin:28px 0 10px}
-.bar{display:flex;align-items:center;gap:12px;margin-bottom:20px}.sp{flex:1}.mute{color:var(--mute)}
+.bar{display:flex;align-items:center;gap:10px;margin-bottom:20px;flex-wrap:wrap}.sp{flex:1}.mute{color:var(--mute)}
 button,input{font:inherit;color:inherit}
 button{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 14px;cursor:pointer}
 button.p{background:var(--acc);color:#1a1100;border:0;font-weight:700}
 button.danger{background:#dc2626;color:#fff;border:0;font-weight:700}
+button.sm{padding:4px 9px;font-size:12px;border-radius:6px}
+button.okb{background:var(--ok);color:#fff;border:0;font-weight:700}
 input{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:9px 12px;width:100%}
 #login{max-width:340px;margin:18vh auto;display:grid;gap:12px}#err{color:var(--bad);min-height:20px}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
 .c{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
 .c small{color:var(--mute)}.c b{display:block;font-size:26px;margin-top:2px}
 .pos{color:var(--ok)}.neg{color:var(--bad)}
-.w{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+.w{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
 table{width:100%;border-collapse:collapse;min-width:560px}
 th,td{padding:10px 12px;text-align:right;border-bottom:1px solid var(--line)}
 th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:500}tr:last-child td{border:0}
 .vb{display:inline-block;height:8px;border-radius:4px;background:var(--acc);vertical-align:middle;margin-right:8px}
 .alert-box{background:#2a0d12;border:1px solid #ef4444;border-radius:12px;padding:14px 16px;margin-bottom:18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+html[data-theme=light] .alert-box{background:#fef2f2}
 .alert-box b{color:#fecaca;display:block;font-size:15px}
+html[data-theme=light] .alert-box b{color:#991b1b}
 .alert-box small{color:#fca5a5;display:block;margin-top:2px}
+html[data-theme=light] .alert-box small{color:#b91c1c}
 .alert-actions{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
 .wa-btn{display:inline-block;padding:8px 14px;border-radius:8px;background:#16a34a;color:#fff;font-weight:700;text-decoration:none}
 .fgrid{display:grid;grid-template-columns:1fr 160px;gap:10px;margin-top:10px}
-@media(max-width:600px){.fgrid{grid-template-columns:1fr}}
+.switches{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:760px}
+.acts{display:inline-flex;gap:6px;justify-content:flex-end}
+@media(max-width:650px){.fgrid,.switches{grid-template-columns:1fr}}
 [hidden]{display:none!important}
 </style></head><body>
 <form id="login"><h1>Bet<b>ora</b> admin</h1><input id="pw" type="password" placeholder="Admin password" autocomplete="current-password" aria-label="Admin password"><div id="err" role="alert"></div><button class="p">Sign in</button></form>
 <div id="app" hidden>
- <div class="bar"><h1>Bet<b>ora</b> admin</h1><span class="sp"></span><span class="mute" id="upd"></span><button id="rf">Refresh</button><button id="out">Sign out</button></div>
+ <div class="bar"><h1>Bet<b>ora</b> admin</h1><span class="sp"></span><span class="mute" id="upd"></span><button id="themeBtn" aria-label="Toggle theme">☀️</button><button id="rf">Refresh</button><button id="out">Sign out</button></div>
+ <p id="admErr" class="neg" style="margin-bottom:12px" hidden></p>
  <div class="alert-box" id="alBanner" hidden>
   <div><b>🚨 ALERT: users are winning a lott!</b><small id="alBannerTxt"></small></div>
   <div class="alert-actions">
@@ -46,8 +55,11 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
  <h2>Games (last 30 days)</h2><div class="w"><table id="gt"></table></div>
  <h2>Daily</h2><div class="w"><table id="dt"></table></div>
  <h2>Top 10 winning players</h2><div class="w"><table id="twt"></table></div>
- <h2>Withdrawals switch</h2>
- <div class="c" style="max-width:640px;display:flex;align-items:center;gap:12px;flex-wrap:wrap"><div style="flex:1"><small>Players can request withdrawals</small><b id="wsT">…</b></div><button id="wsB" class="p">…</button></div>
+ <h2>Controls</h2>
+ <div class="switches">
+  <div class="c" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><div style="flex:1"><small>Withdrawals switch</small><b id="wsT" style="font-size:18px">…</b></div><button id="wsB" class="p">…</button></div>
+  <div class="c" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><div style="flex:1"><small>Reset play credits / Top up</small><b id="rsT" style="font-size:18px">…</b></div><button id="rsB" class="p">…</button></div>
+ </div>
  <h2>Loss alert (Nigerian phone)</h2>
  <div class="c" style="max-width:640px">
   <small>Receive a "users are winning a lott" alert when the house is losing past your threshold</small>
@@ -77,6 +89,10 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:5
 const $=i=>document.getElementById(i),f=n=>Math.round(n).toLocaleString('en-US');
 const N={crash:'Sky Jet',mines:'Lucky Mines',bottle:'Spin da’ Bottle',dice:'Dice Roll',coin:'Coin Flip',solitaire:'Solitaire Race',chess:'Chess Stress',lobby:'Lobby / other'};
 const sg=n=>'<span class="'+(n>=0?'pos':'neg')+'">'+(n>=0?'+':'−')+'$'+f(Math.abs(n))+'</span>';
+function applyTheme(t){t=t==='light'?'light':'dark';document.documentElement.dataset.theme=t;$('themeBtn').textContent=t==='light'?'🌙':'☀️';try{localStorage.setItem('betora_theme',t)}catch(e){}}
+try{applyTheme(localStorage.getItem('betora_theme')==='light'?'light':'dark')}catch(e){applyTheme('dark')}
+$('themeBtn').onclick=()=>applyTheme(document.documentElement.dataset.theme==='light'?'dark':'light');
+
 async function load(){
   const k=sessionStorage.getItem('ak');if(!k){show(false);return}
   try{
@@ -96,7 +112,7 @@ function render(days){
     .map(c=>'<div class="c"><small>'+c[0]+'</small><b>'+c[1]+'</b></div>').join('');
   const gk=Object.keys(G).sort((a,b)=>G[b].wagered-G[a].wagered);
   $('gt').innerHTML='<tr><th>Game</th><th>Opens</th><th>Rounds</th><th>Wagered</th><th>Returned</th><th>House result</th></tr>'+
-    (gk.length?gk.map(g=>{const x=G[g];return '<tr><td>'+(N[g]||g)+'</td><td>'+f(x.opens)+'</td><td>'+f(x.rounds)+'</td><td>$'+f(x.wagered)+'</td><td>$'+f(x.returned)+'</td><td>'+sg(x.wagered-x.returned)+'</td></tr>'}).join(''):'<tr><td colspan="6" class="mute">No activity yet. Open the site and play a round.</td></tr>');
+    (gk.length?gk.map(g=>{const x=G[g];return '<tr><td>'+esc(N[g]||g)+'</td><td>'+f(x.opens)+'</td><td>'+f(x.rounds)+'</td><td>$'+f(x.wagered)+'</td><td>$'+f(x.returned)+'</td><td>'+sg(x.wagered-x.returned)+'</td></tr>'}).join(''):'<tr><td colspan="6" class="mute">No activity yet. Open the site and play a round.</td></tr>');
   const mx=Math.max(1,...days.map(d=>d.visitors));
   $('dt').innerHTML='<tr><th>Day</th><th style="text-align:left">Visitors</th><th>Rounds</th><th>Wagered</th><th>House result</th></tr>'+
     days.slice().reverse().map(d=>{let w=0,r=0,n=0;for(const g in d.games){const x=d.games[g];w+=x.wagered;r+=x.returned;n+=x.rounds}
@@ -108,28 +124,39 @@ function loadCfg(){fetch('/api/config').then(function(r){return r.json()}).then(
 $('cfgb').onclick=async function(e){var b=e.target.closest('button');if(!b)return;$('cfgm').textContent='Saving…';
   try{var r=await fetch('/api/config',{method:'POST',headers:{'Content-Type':'application/json','x-admin-key':sessionStorage.getItem('ak')||''},body:JSON.stringify({crash:b.dataset.m})});
   if(!r.ok)throw 0;mark(b.dataset.m);$('cfgm').textContent='Saved. Players pick it up within about a minute.'}catch(x){$('cfgm').textContent='Could not save. Sign in again.'}};
-var WON=true;
+var WON=true,RON=true;
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function tm(t){return t?new Date(t).toLocaleString():'—'}
 function ahead(){return{'Content-Type':'application/json','x-admin-key':sessionStorage.getItem('ak')||''}}
 function wsMark(){$('wsT').textContent=WON?'Withdrawals are ON':'Withdrawals are STOPPED';$('wsT').className=WON?'pos':'neg';$('wsB').textContent=WON?'Stop all withdrawals':'Turn withdrawals back on';$('alStopWd').hidden=!WON}
-function tbl(id,head,rows,empty){$(id).innerHTML='<tr>'+head.map(function(h,i){return '<th>'+h+'</th>'}).join('')+'</tr>'+(rows.length?rows.join(''):'<tr><td colspan="'+head.length+'" class="mute">'+empty+'</td></tr>')}
-function setWithdrawals(next){
-  fetch('/api/admin',{method:'POST',headers:ahead(),body:JSON.stringify({withdrawals:next})})
-    .then(function(r){if(!r.ok)throw 0;return r.json()})
-    .then(function(){loadAdm()})
-    .catch(function(){$('wsT').textContent='Could not save. Sign in again.'});
+function rsMark(){$('rsT').textContent=RON?'Buttons are ON':'Buttons are HIDDEN';$('rsT').className=RON?'pos':'neg';$('rsB').textContent=RON?'Hide reset buttons':'Show reset buttons'}
+function tbl(id,head,rows,empty){$(id).innerHTML='<tr>'+head.map(function(h){return '<th>'+h+'</th>'}).join('')+'</tr>'+(rows.length?rows.join(''):'<tr><td colspan="'+head.length+'" class="mute">'+empty+'</td></tr>')}
+function postAdmin(body){
+  return fetch('/api/admin',{method:'POST',headers:ahead(),body:JSON.stringify(body)}).then(function(r){
+    return r.text().then(function(txt){var j={};try{j=JSON.parse(txt)}catch(e){}if(!r.ok)throw new Error(j.error||txt||('HTTP '+r.status));return j});
+  });
 }
 function loadAdm(){
-  fetch('/api/admin',{headers:ahead()}).then(function(r){return r.json()}).then(function(j){
+  fetch('/api/admin',{headers:ahead()}).then(function(r){
+    if(!r.ok)throw new Error('Could not load admin data (HTTP '+r.status+')');
+    return r.json();
+  }).then(function(j){
+    $('admErr').hidden=true;
     WON=j.withdrawalsOn;wsMark();
+    RON=j.resetOn!==false;rsMark();
     var tw=j.topWinners||[];
     tbl('twt',['#','Player','Email','Dashboard balance','Net winning'],tw.map(function(u,idx){
       return '<tr><td>'+(idx+1)+'</td><td>'+esc(u.name)+'</td><td>'+esc(u.email)+'</td><td>$'+f(u.bal||0)+'</td><td>'+sg(u.net||0)+'</td></tr>';
     }),'No winning players recorded yet.');
     tbl('ut',['Email','Name','Joined','Credits'],(j.users||[]).map(function(u){return '<tr><td>'+esc(u.email)+'</td><td>'+esc(u.name)+'</td><td>'+tm(u.created)+'</td><td>'+(u.bal==null?'—':'$'+f(u.bal))+'</td></tr>'}),'No signups yet.');
-    tbl('pt',['Player','Coin','Amount','Status','Time'],(j.deposits||[]).map(function(t){return '<tr><td>'+esc(t.email)+'</td><td>'+t.coin+'</td><td>$'+f(t.usd)+'</td><td>'+esc(t.status)+'</td><td>'+tm(t.t)+'</td></tr>'}),'No deposits yet.');
-    tbl('wt',['Player','Coin','Amount','Fee','Net','Address','Status','Time'],(j.withdrawals||[]).map(function(t){return '<tr><td>'+esc(t.email)+'</td><td>'+t.coin+'</td><td>$'+f(t.usd)+'</td><td>$'+Number(t.fee||0).toFixed(2)+'</td><td>$'+Number(t.net||0).toFixed(2)+'</td><td>'+esc(t.addr)+'</td><td>'+esc(t.status)+'</td><td>'+tm(t.t)+'</td></tr>'}),'No withdrawals yet.');
+    tbl('pt',['Player','Coin','Amount','Status','Time','Action'],(j.deposits||[]).map(function(t){
+      var act=t.status==='pending'?'<span class="acts"><button class="sm okb" data-dep="approve" data-id="'+esc(t.id)+'">Approve</button><button class="sm danger" data-dep="reject" data-id="'+esc(t.id)+'">Reject</button></span>':'—';
+      return '<tr><td>'+esc(t.email)+'</td><td>'+esc(t.coin)+'</td><td>$'+f(t.usd)+'</td><td>'+esc(t.status)+'</td><td>'+tm(t.t)+'</td><td>'+act+'</td></tr>';
+    }),'No deposits yet.');
+    tbl('wt',['Player','Coin','Amount','Fee','Net','Address','Status','Time','Action'],(j.withdrawals||[]).map(function(t){
+      var act=t.status==='pending'?'<span class="acts"><button class="sm okb" data-wd="paid" data-id="'+esc(t.id)+'">Paid</button><button class="sm danger" data-wd="reject" data-id="'+esc(t.id)+'">Refund</button></span>':'—';
+      return '<tr><td>'+esc(t.email)+'</td><td>'+esc(t.coin)+'</td><td>$'+f(t.usd)+'</td><td>$'+Number(t.fee||0).toFixed(2)+'</td><td>$'+Number(t.net||0).toFixed(2)+'</td><td>'+esc(t.addr)+'</td><td>'+esc(t.status)+'</td><td>'+tm(t.t)+'</td><td>'+act+'</td></tr>';
+    }),'No withdrawals yet.');
     if(j.alert){
       if(!$('alPhone').matches(':focus'))$('alPhone').value=j.alert.phone||'';
       if(!$('alThr').matches(':focus'))$('alThr').value=j.alert.threshold||500;
@@ -146,16 +173,17 @@ function loadAdm(){
         $('alMsg').textContent='Saved ('+j.alert.phone+'). Live alerts appear in Admin + WhatsApp button; add TERMII_API_KEY or TWILIO_* in Vercel for automatic SMS.';
       }
     }
-  }).catch(function(){});
+  }).catch(function(e){$('admErr').textContent=e.message||'Could not load admin data.';$('admErr').hidden=false});
 }
-$('wsB').onclick=function(){setWithdrawals(!WON)};
-$('alStopWd').onclick=function(){setWithdrawals(false)};
+$('pt').onclick=function(e){var b=e.target.closest('[data-dep]');if(!b)return;b.disabled=true;postAdmin({depositAction:{id:b.dataset.id,action:b.dataset.dep}}).then(loadAdm).catch(function(er){alert(er.message);b.disabled=false})};
+$('wt').onclick=function(e){var b=e.target.closest('[data-wd]');if(!b)return;b.disabled=true;postAdmin({withdrawAction:{id:b.dataset.id,action:b.dataset.wd}}).then(loadAdm).catch(function(er){alert(er.message);b.disabled=false})};
+$('wsB').onclick=function(){postAdmin({withdrawals:!WON}).then(loadAdm).catch(function(){$('wsT').textContent='Could not save. Sign in again.'})};
+$('rsB').onclick=function(){postAdmin({resetOn:!RON}).then(loadAdm).catch(function(){$('rsT').textContent='Could not save. Sign in again.'})};
+$('alStopWd').onclick=function(){postAdmin({withdrawals:false}).then(loadAdm).catch(function(){})};
 $('alSave').onclick=async function(){
   $('alMsg').textContent='Saving…';
   try{
-    var r=await fetch('/api/admin',{method:'POST',headers:ahead(),body:JSON.stringify({alertPhone:$('alPhone').value,alertThreshold:+$('alThr').value||500,alertEnabled:$('alOn').checked})});
-    var j=await r.json();
-    if(!r.ok)throw new Error(j.error||'Could not save');
+    var j=await postAdmin({alertPhone:$('alPhone').value,alertThreshold:+$('alThr').value||500,alertEnabled:$('alOn').checked});
     $('alMsg').textContent=j.alert&&j.alert.phone?'Saved alert number: '+j.alert.phone:'Alert settings saved.';
     loadAdm();
   }catch(e){$('alMsg').textContent=e.message||'Could not save.'}
@@ -163,14 +191,12 @@ $('alSave').onclick=async function(){
 $('alTest').onclick=async function(){
   $('alMsg').textContent='Sending test alert…';
   try{
-    var r=await fetch('/api/admin',{method:'POST',headers:ahead(),body:JSON.stringify({testAlert:true})});
-    var j=await r.json();
-    if(!r.ok)throw new Error(j.error||'Failed');
+    var j=await postAdmin({testAlert:true});
     if(j.whatsappUrl){$('alWa').href=j.whatsappUrl;$('alWa').hidden=false}
     $('alMsg').textContent=j.sent?'SMS alert sent via '+j.provider+' to '+j.phone+'!':'Test ready: "'+j.message+'" (No SMS API key set on Vercel; use the green Open WhatsApp alert button or set TERMII_API_KEY).';
   }catch(e){$('alMsg').textContent=e.message||'Could not send test alert.'}
 };
 $('login').onsubmit=e=>{e.preventDefault();$('err').textContent='';sessionStorage.setItem('ak',$('pw').value);$('pw').value='';load()};
 $('rf').onclick=function(){load();loadAdm()};$('out').onclick=()=>{sessionStorage.removeItem('ak');show(false)};
-setInterval(()=>{if(!$('app').hidden){load();loadAdm()}},30000);load();
+setInterval(()=>{if(!$('app').hidden){load();loadAdm()}},8000);load();
 </script></body></html>

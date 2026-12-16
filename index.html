@@ -65,8 +65,27 @@ dialog p{color:var(--mute)}
 footer{margin-left:64px;padding:24px;border-top:1px solid var(--line);color:var(--mute);font-size:13px}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#111;padding:9px 18px;border-radius:999px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:60}
 .toast.on{opacity:1}
-@media(max-width:700px){.side{inset:auto 0 0 0;width:auto;height:58px;flex-direction:row;justify-content:space-around;padding:6px;border-right:0;border-top:1px solid var(--line)}.side .sep,.side .free{display:none}.top,main,footer{margin-left:0}main{padding:16px 14px 80px}.top{padding:0 14px}.bal small{display:none}.arrows{display:none}}
+@media(max-width:700px){.side{inset:auto 0 0 0;width:auto;height:58px;flex-direction:row;justify-content:space-around;padding:6px;border-right:0;border-top:1px solid var(--line)}.side .sep{display:none}.side .free{width:auto;height:44px;padding:4px 10px;display:flex;align-items:center;gap:4px;font-size:11px}.side .free i{font-size:17px}.top,main,footer{margin-left:0}main{padding:16px 14px 80px}.top{padding:0 14px;gap:10px}.bal small{display:none}.arrows{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.theme-btn{width:40px;height:38px;padding:0;display:grid;place-items:center;font-size:17px;flex:none}
+html[data-theme=light]{--bg:#f3f4f8;--panel:#ffffff;--line:#dde1ea;--ink:#11131a;--mute:#5b6270;--acc:#f59e0b;--ok:#16a34a}
+html[data-theme=light] body::before{background:repeating-conic-gradient(from 0deg at 50% 50%,#eaedf4 0 5deg,#f6f7fb 5deg 10deg)}
+html[data-theme=light] .side{background:#ffffff}
+html[data-theme=light] .side .free{background:linear-gradient(160deg,#2ecc71,#15803d);color:#fff}
+html[data-theme=light] .top{background:rgba(255,255,255,.92)}
+html[data-theme=light] .banner{background:linear-gradient(110deg,#ffffff 0%,#f0f3fa 55%,#e5eaf5 100%)}
+html[data-theme=light] .ls-card{background:linear-gradient(110deg,#ffffff,#f4f6fb);border-color:#cfd5e2}
+html[data-theme=light] .auth-card{background:#ffffff;border-color:#dde1ea;box-shadow:0 24px 80px rgba(0,0,0,.16)}
+html[data-theme=light] .auth-google{border:1px solid #d5d9e2}
+html[data-theme=light] .auth-user{background:#f4f6fa}
+html[data-theme=light] .auth-signout,html[data-theme=light] .auth-row button:not(.p){background:#eef1f6;color:var(--ink)}
+html[data-theme=light] .auth-in{background:#f7f8fb;color:var(--ink)}
+html[data-theme=light] .toast{background:#11131a;color:#fff}
+html[data-theme=light] dialog::backdrop{background:rgba(15,18,28,.45)}
+html[data-theme=light] .chip{background:#eef1f6}
+html[data-theme=light] .cv{border-color:rgba(0,0,0,.1)}
+html[data-theme=light] .tt{color:#fff}
 
 .cr{display:none;position:fixed;top:0;left:64px;right:0;bottom:0;z-index:40;background:#0b0b0d;overflow:auto;padding:16px 24px 40px}
 .cr.on{display:block}
@@ -391,7 +410,7 @@ footer{margin-left:64px;padding:24px;border-top:1px solid var(--line);color:var(
 <body>
 <aside class="side" aria-label="Quick menu">
   <button id="accountBtn" aria-label="Account" title="Sign in with Google">👤</button>
-  <button class="free" id="free" aria-label="Free credits"><i>💵</i>Free<br>credits</button>
+  <button class="free" id="free" aria-label="Credits"><i>💵</i>Credits</button>
   <div class="sep"></div>
   <button class="on" id="navCasino" aria-label="Casino games">🎰</button>
   <button id="navLive" aria-label="Livescores">⚽</button>
@@ -400,6 +419,7 @@ footer{margin-left:64px;padding:24px;border-top:1px solid var(--line);color:var(
 </aside>
 <header class="top">
   <div class="logo">Bet<b>ora</b></div><div class="sp"></div>
+  <button class="btn alt theme-btn" id="themeBtn" aria-label="Switch to light mode" title="Toggle dark/light mode">☀️</button>
   <div class="bal"><small>Play credits</small>$<span id="bal">0</span></div>
   <button class="btn" id="reset">Top up</button>
 </header>
@@ -548,7 +568,7 @@ footer{margin-left:64px;padding:24px;border-top:1px solid var(--line);color:var(
    <button class="auth-link" id="emailReset">Forgot password?</button>
   </div>
   <p class="auth-status" id="authStatus" role="status"></p>
-  <p class="auth-note">By continuing, you agree to use Betora's demo responsibly. Google sign-in does not enable deposits or withdrawals.</p>
+  <p class="auth-note">By continuing, you agree to play responsibly and accept Betora's terms.</p>
   <button class="auth-close" id="authClose">Close</button>
  </section>
 </div>
@@ -559,13 +579,20 @@ footer{margin-left:64px;padding:24px;border-top:1px solid var(--line);color:var(
 var $=function(i){return document.getElementById(i)},fmt=function(n){return Math.round(n).toLocaleString('en-US')};
 var bal=10000,stake=100,busy=false;
 try{var s=localStorage.getItem('betora_bal');if(s===null)s=localStorage.getItem('kr_bal');if(s!==null&&!isNaN(+s))bal=+s}catch(e){}
-function setBal(v){bal=v;$('bal').textContent=fmt(bal);['lmbal','sbbal','drbal','cfbal'].forEach(function(id){var e=$(id);if(e)e.textContent=fmt(bal)});try{localStorage.setItem('betora_bal',bal)}catch(e){}}
+function setBal(v){bal=v;$('bal').textContent=fmt(bal);['lmbal','sbbal','drbal','cfbal','chBal','soBal'].forEach(function(id){var e=$(id);if(e)e.textContent=fmt(bal)});try{localStorage.setItem('betora_bal',bal)}catch(e){}}
 setBal(bal);window.betoraSetBal=setBal;window.betora={bal:function(){return bal},set:setBal,toast:toast,fmt:fmt,broke:broke};
 function toast(t){var e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(function(){e.classList.remove('on')},1800)}
-function topup(){setBal(10000);toast('Balance reset to $10,000')}
-$('reset').onclick=topup;$('free').onclick=topup;
+function applyTheme(t){t=t==='light'?'light':'dark';document.documentElement.dataset.theme=t;var b=$('themeBtn');if(b){b.textContent=t==='light'?'🌙':'☀️';b.setAttribute('aria-label',t==='light'?'Switch to dark mode':'Switch to light mode')}try{localStorage.setItem('betora_theme',t)}catch(e){}window.dispatchEvent(new Event('betora-theme'))}
+try{applyTheme(localStorage.getItem('betora_theme')==='light'?'light':'dark')}catch(e){applyTheme('dark')}
+if($('themeBtn'))$('themeBtn').onclick=function(){applyTheme(document.documentElement.dataset.theme==='light'?'dark':'light')};
+function applyResetCfg(){var on=!(window.betoraCfg&&window.betoraCfg.reset===false);if($('reset'))$('reset').hidden=!on}
+function syncCfg(){fetch('/api/config').then(function(r){return r.json()}).then(function(j){window.betoraCfg=j;applyResetCfg();window.dispatchEvent(new Event('betora-cfg'))}).catch(function(){})}
+syncCfg();setInterval(syncCfg,15000);window.addEventListener('betora-cfg',applyResetCfg);
+function topup(){if(window.betoraCfg&&window.betoraCfg.reset===false)return;setBal(10000);toast('Balance reset to $10,000')}
+$('reset').onclick=topup;
+$('free').onclick=function(){if(window.betoraOpenDeposit)window.betoraOpenDeposit();else if(window.betoraRequireAuth)window.betoraRequireAuth(function(){if(window.betoraOpenDeposit)window.betoraOpenDeposit()})};
 [].forEach.call(document.querySelectorAll('[data-soon]'),function(b){b.onclick=function(){toast(b.dataset.soon+' coming soon')}});
-document.querySelector('[data-open]').onclick=function(){openMines()};
+document.querySelector('[data-open]').onclick=function(){if(window.betoraRequireAuth)window.betoraRequireAuth(openMines);else openMines()};
 
 /* data: [line1, line2, provider, c1, c2, glyph, key] */
 var ROWS=[
@@ -587,7 +614,7 @@ ROWS.forEach(function(r){
     var n=20+Math.floor(Math.random()*900),b=document.createElement('button');b.className='g';
     b.innerHTML='<div class="cv" style="background:linear-gradient(160deg,'+g[3]+','+g[4]+')"><span class="pv">'+g[2]+'</span><div class="tt">'+g[0]+(g[1]?'<br>'+g[1]:'')+'</div><div class="gl">'+g[5]+'</div></div><div class="pl"><span class="n">'+fmt(n)+'</span> playing</div>';
     counts.push([b.querySelector('.n'),n]);
-    b.onclick=function(){if(g[6]==='mines')openMines();else if(g[6]==='bottle')openBottle();else if(g[6]==='dice')openDice();else if(g[6]==='coin')openCoin();else if(g[6]==='crash')openCrash();else toast(g[0]+' '+g[1]+' is coming soon')};
+    b.onclick=function(){var fn=g[6]==='mines'?openMines:g[6]==='bottle'?openBottle:g[6]==='dice'?openDice:g[6]==='coin'?openCoin:g[6]==='crash'?openCrash:null;if(fn){if(window.betoraRequireAuth)window.betoraRequireAuth(fn);else fn()}else toast(g[0]+' '+g[1]+' is coming soon')};
     tr.appendChild(b);
   });
   rows.appendChild(sec);
@@ -598,7 +625,7 @@ setInterval(function(){counts.forEach(function(c){if(Math.random()<.4){c[1]=Math
 var dlg=$('dlg'),db=$('db');
 $('x').onclick=function(){dlg.close()};
 dlg.addEventListener('close',function(){busy=false});
-function broke(){toast('Not enough credits. Tap Top up.')}
+function broke(){var off=window.betoraCfg&&window.betoraCfg.reset===false;toast(off?'Not enough credits. Tap Credits to deposit.':'Not enough credits. Tap Top up.')}
 
 /* lucky mines: 5x5 board, 2-5 mines, every star raises the multiplier */
 var L={ph:'idle',m:3,k:0,wager:0,mines:[],open:[]};
@@ -660,6 +687,7 @@ $('lmhow').onclick=function(){
   dlg.showModal();
 };
 function openMines(){
+  if(!window.betoraUser){if(window.betoraRequireAuth)window.betoraRequireAuth(openMines);return}
   $('lm').classList.add('on');$('lm').scrollTop=0;
   if(!$('lmgrid').children.length)lmBuild();
   $('lmbal').textContent=fmt(bal);lmCtl();
@@ -717,7 +745,7 @@ $('sbhow').onclick=function(){
   db.innerHTML='<h3>Spin da’ Bottle</h3><p>Pick UP or DOWN, set your stake and tap Spin. The bottle stops pointing at the top half (UP), the bottom half (DOWN) or in the MIDDLE.</p><p style="margin-top:8px">Call it right and you get 2× your stake. If the bottle stops in the MIDDLE, you lose.</p>';
   dlg.showModal();
 };
-function openBottle(){$('sb').classList.add('on');$('sbbal').textContent=fmt(bal)}
+function openBottle(){if(!window.betoraUser){if(window.betoraRequireAuth)window.betoraRequireAuth(openBottle);return}$('sb').classList.add('on');$('sbbal').textContent=fmt(bal)}
 $('sbback').onclick=function(){if(B.ph==='res')sbReset();$('sb').classList.remove('on')};
 /* ===== Dice Roll: two dice, over/under a target, 96% payout, then optional risk (double or lose) ===== */
 var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -832,6 +860,7 @@ $('drhow').onclick=function(){
   dlg.showModal();
 };
 function openDice(){
+  if(!window.betoraUser){if(window.betoraRequireAuth)window.betoraRequireAuth(openDice);return}
   $('dr').classList.add('on');$('dr').scrollTop=0;$('drbal').textContent=fmt(bal);drUI();
 }
 setDie($('drd1'),2);setDie($('drd2'),5);drHist();drFaces();drUI();
@@ -917,7 +946,7 @@ $('cfhow').onclick=function(){
   db.innerHTML='<h3>Coin Flip</h3><p>Call Heads or Tails, set your stake and tap Flip. Even odds: call it right and you get 2× your stake back.</p>';
   dlg.showModal();
 };
-function openCoin(){$('cf').classList.add('on');$('cf').scrollTop=0;$('cfbal').textContent=fmt(bal)}
+function openCoin(){if(!window.betoraUser){if(window.betoraRequireAuth)window.betoraRequireAuth(openCoin);return}$('cf').classList.add('on');$('cf').scrollTop=0;$('cfbal').textContent=fmt(bal)}
 
 /* ===== Sky Jet crash game ===== */
 var cr=$('cr'),cvs=$('cvs'),cx=cvs.getContext('2d'),stage=$('stage');
@@ -958,7 +987,7 @@ var pe=[];
     place(i);
   };
 });
-function place(i){var a=Math.floor(+pe[i].av.value);if(!(a>=10)){toast('Minimum bet is $10');return false}if(bal<a){toast('Not enough credits. Tap Top up.');return false}setBal(bal-a);C.P[i].amt=a;return true}
+function place(i){var a=Math.floor(+pe[i].av.value);if(!(a>=10)){toast('Minimum bet is $10');return false}if(bal<a){broke();return false}setBal(bal-a);C.P[i].amt=a;return true}
 function cash(i){var p=C.P[i];if(!p.live)return;var w=Math.floor(p.live*C.m);setBal(bal+w);toast('Cashed out $'+fmt(w)+' at '+C.m.toFixed(2)+'x');p.live=0}
 function startWait(){C.ph='wait';C.t0=Date.now();C.m=1;mkBots();
   C.P.forEach(function(p,i){if(pe[i].ab.checked&&!p.amt){if(!place(i))pe[i].ab.checked=false}})}
@@ -1025,7 +1054,7 @@ function draw(){
   }
 }
 function loop(){if(!C.on)return;tick();draw();requestAnimationFrame(loop)}
-function openCrash(){cr.classList.add('on');C.on=true;if(!C.bots.length){mkBots();drawHist();C.ph='wait';C.t0=Date.now()}loop()}
+function openCrash(){if(!window.betoraUser){if(window.betoraRequireAuth)window.betoraRequireAuth(openCrash);return}cr.classList.add('on');C.on=true;if(!C.bots.length){mkBots();drawHist();C.ph='wait';C.t0=Date.now()}loop()}
 $('crback').onclick=function(){
   C.P.forEach(function(p,i){if(p.live&&C.ph==='fly')cash(i);if(p.amt){setBal(bal+p.amt);p.amt=0}p.live=0});
   C.on=false;cr.classList.remove('on')};
@@ -1062,14 +1091,29 @@ const statusEl = document.getElementById("authStatus");
 const userPanel = document.getElementById("authUser");
 let auth = null;
 let configured = false;
+let pendingAuthCb = null;
 
-function openAuth() {
+function openAuth(msg) {
   overlay.classList.add("on");
-  statusEl.textContent = configured ? "" : "Google sign-in setup required: add your Firebase web app config in the code.";
+  statusEl.textContent = msg || (configured ? "" : "Google sign-in setup required: add your Firebase web app config in the code.");
 }
 function closeAuth() { overlay.classList.remove("on"); }
+window.betoraRequireAuth = function(cb) {
+  if (window.betoraUser || (auth && auth.currentUser)) {
+    if (!window.betoraUser && auth && auth.currentUser) {
+      const u = auth.currentUser;
+      window.betoraUser = { token: () => u.getIdToken(), email: u.email, name: u.displayName };
+    }
+    if (typeof cb === "function") cb();
+    return;
+  }
+  pendingAuthCb = typeof cb === "function" ? cb : null;
+  openAuth("Sign in or create an account to continue.");
+  if (window.betora && window.betora.toast) window.betora.toast("Please sign in or register first");
+};
 function setSignedInUser(user) {
   const signedIn = !!user;
+  window.betoraUser = user ? { token: () => user.getIdToken(), email: user.email, name: user.displayName } : null;
   accountBtn.textContent = "👤";
   accountBtn.title = signedIn ? `Signed in as ${user.email}` : "Sign in with Google";
   accountBtn.setAttribute("aria-label", accountBtn.title);
@@ -1084,12 +1128,18 @@ function setSignedInUser(user) {
     else { avatar.removeAttribute("src"); avatar.style.visibility = "hidden"; }
     document.getElementById("authTitle").textContent = "You're signed in";
     statusEl.textContent = "Your Google account is connected.";
+    if (pendingAuthCb) {
+      const fn = pendingAuthCb;
+      pendingAuthCb = null;
+      closeAuth();
+      setTimeout(fn, 60);
+    }
   } else {
     document.getElementById("authTitle").textContent = "Welcome to Betora";
   }
 }
 
-accountBtn.addEventListener("click", openAuth);
+accountBtn.addEventListener("click", () => openAuth());
 closeBtn.addEventListener("click", closeAuth);
 overlay.addEventListener("click", event => { if (event.target === overlay) closeAuth(); });
 document.addEventListener("keydown", event => { if (event.key === "Escape") closeAuth(); });
