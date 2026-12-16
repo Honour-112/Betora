@@ -133,7 +133,23 @@ module.exports = async (req, res) => {
       }
 
       if (typeof b.resetOn === "boolean") {
-        await redis([["SET", "cfg:reset", b.resetOn ? "1" : "0"]]);
+        const cmds = [["SET", "cfg:reset", b.resetOn ? "1" : "0"]];
+        if (!b.resetOn) {
+          const uids = (await redis([["SMEMBERS", "players"]]))[0] || [];
+          if (uids.length) {
+            const hashes = await redis(uids.map((id) => ["HGETALL", "u:" + id]));
+            const now = String(Date.now());
+            uids.forEach((uid, idx) => {
+              const h = parseHash(hashes[idx]);
+              if (Number(h.deposited || 0) <= 0) {
+                cmds.push(["HSET", "u:" + uid, "bal", "0"]);
+                cmds.push(["HSET", "u:" + uid, "startBal", "0"]);
+                cmds.push(["HSET", "u:" + uid, "admBalAt", now]);
+              }
+            });
+          }
+        }
+        await redis(cmds);
         return res.status(200).json({ ok: true, resetOn: b.resetOn });
       }
 
@@ -155,6 +171,7 @@ module.exports = async (req, res) => {
             const nextBal = Math.floor(curBal + Number(r.item.usd || 0));
             await redis([
               ["HSET", uKey, "bal", String(nextBal)],
+              ["HSET", uKey, "admBalAt", String(Date.now())],
               ["HINCRBYFLOAT", uKey, "deposited", String(Number(r.item.usd || 0))],
             ]);
           }
@@ -180,6 +197,7 @@ module.exports = async (req, res) => {
             const nextBal = Math.floor(curBal + Number(r.item.usd || 0));
             await redis([
               ["HSET", uKey, "bal", String(nextBal)],
+              ["HSET", uKey, "admBalAt", String(Date.now())],
               ["HINCRBYFLOAT", uKey, "withdrawn", String(-Number(r.item.usd || 0))],
             ]);
           }

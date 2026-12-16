@@ -338,7 +338,8 @@ var css=document.createElement('style');css.textContent=
 'html[data-theme=light] .dp-x{background:#eef1f6;color:#0f8c46}'+
 'html[data-theme=light] .dp-warn{background:#fff7e6;border-color:#f5c26b;color:#9a5b00}'+
 'html[data-theme=light] .ac-note{background:#fff8eb;border-color:#f5c26b;color:#7a4b00}'+
-'@media(max-width:700px){.ac{left:0;bottom:58px}}';
+'@media(max-width:700px){.ac{left:0;bottom:58px;padding:12px 10px 28px}}'+
+'@media(max-width:420px){.ac-coins{grid-template-columns:1fr}.dp-shell{padding:14px}.dp-pill,.dp-qrh,.dp-adrow{flex-wrap:wrap}.dp-qrwrap{width:154px}.dp-cpbox{flex-direction:column}.dp-copy{justify-content:center;padding:10px}}';
 document.head.appendChild(css);
 
 var ov=document.createElement('div');ov.className='ac';ov.id='ac';ov.setAttribute('aria-label','My account');

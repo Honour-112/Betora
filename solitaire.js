@@ -62,8 +62,8 @@ var css=document.createElement('style');css.textContent=
 '.so{display:none;position:fixed;top:0;left:64px;right:0;bottom:0;z-index:40;background:radial-gradient(120% 70% at 50% 0,#14532d,#052e1a 60%,#031a10);overflow:auto;padding:14px}.so.on{display:block}'+
 '.so-w{max-width:470px;margin:0 auto}.so-h{display:flex;align-items:center;gap:8px;margin-bottom:12px}'+
 '.so-card{background:#0008;border:1px solid #1f6b3f;border-radius:16px;padding:14px;margin-top:10px}.so-card p{color:#b9dcc6;font-size:13px;margin-top:8px}'+
-'.so-stake{display:flex;gap:8px;margin-top:10px}.so-stake input{flex:1;background:#031a10;border:1px solid #1f6b3f;border-radius:10px;padding:10px;color:#fff;font:700 18px Inter,sans-serif;text-align:center;min-width:0}'+
-'.so-stake button{padding:0 12px;border-radius:10px;background:#0a3a22;border:1px solid #1f6b3f}'+
+'.so-stake{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.so-stake input{flex:1;min-width:110px;background:#031a10;border:1px solid #1f6b3f;border-radius:10px;padding:10px;color:#fff;font:700 18px Inter,sans-serif;text-align:center}'+
+'.so-stake button{padding:10px 12px;border-radius:10px;background:#0a3a22;border:1px solid #1f6b3f}'+
 '.so-info{display:flex;justify-content:space-between;color:#d6f0de;font-weight:600;margin:6px 2px;font-size:14px}'+
 '.so-top,.so-tab{display:grid;grid-template-columns:repeat(7,1fr);gap:clamp(3px,1.2vw,6px);margin-bottom:10px;align-items:start}'+
 '.so-c{display:block;width:100%;aspect-ratio:5/7;border-radius:7px;padding:0;background:transparent;border:0;position:relative;overflow:hidden;box-shadow:0 1px 2px #0006}.so-c svg{width:100%;height:100%;display:block}'+

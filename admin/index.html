@@ -5,6 +5,7 @@
 :root{--bg:#09090b;--panel:#16171a;--line:#26272e;--ink:#f4f4f6;--mute:#8d8d98;--acc:#ffb020;--ok:#2ecc71;--bad:#ff6b78}
 html[data-theme=light]{--bg:#f3f4f8;--panel:#ffffff;--line:#dde1ea;--ink:#11131a;--mute:#5b6270;--acc:#f59e0b;--ok:#16a34a;--bad:#dc2626}
 *{box-sizing:border-box;margin:0;padding:0}
+html,body{max-width:100%;overflow-x:hidden}
 body{background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;padding:24px;max-width:1100px;margin:0 auto}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 h1{font-size:22px}h1 b{color:var(--acc)}h2{font-size:16px;margin:28px 0 10px}
@@ -38,6 +39,7 @@ html[data-theme=light] .alert-box small{color:#b91c1c}
 .switches{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:760px}
 .acts{display:inline-flex;gap:6px;justify-content:flex-end}
 @media(max-width:650px){.fgrid,.switches{grid-template-columns:1fr}}
+@media(max-width:600px){body{padding:14px}.bar h1{font-size:19px}.cards{grid-template-columns:1fr 1fr;gap:8px}.c{padding:11px}.c b{font-size:20px}}
 [hidden]{display:none!important}
 </style></head><body>
 <form id="login"><h1>Bet<b>ora</b> admin</h1><input id="pw" type="password" placeholder="Admin password" autocomplete="current-password" aria-label="Admin password"><div id="err" role="alert"></div><button class="p">Sign in</button></form>
@@ -52,7 +54,16 @@ html[data-theme=light] .alert-box small{color:#b91c1c}
   </div>
  </div>
  <div class="cards" id="cards"></div>
- <h2>Games (last 30 days)</h2><div class="w"><table id="gt"></table></div>
+ <div style="display:flex;align-items:center;gap:10px;margin:28px 0 10px;flex-wrap:wrap">
+  <h2 style="margin:0">Games (Live)</h2>
+  <span class="sp"></span>
+  <div id="gRange" style="display:flex;gap:6px">
+   <button class="sm" data-r="1">Today</button>
+   <button class="sm" data-r="7">7 days</button>
+   <button class="sm p" data-r="30">30 days</button>
+  </div>
+ </div>
+ <div class="w"><table id="gt"></table></div>
  <h2>Daily</h2><div class="w"><table id="dt"></table></div>
  <h2>Top 10 winning players</h2><div class="w"><table id="twt"></table></div>
  <h2>Controls</h2>
@@ -93,19 +104,21 @@ function applyTheme(t){t=t==='light'?'light':'dark';document.documentElement.dat
 try{applyTheme(localStorage.getItem('betora_theme')==='light'?'light':'dark')}catch(e){applyTheme('dark')}
 $('themeBtn').onclick=()=>applyTheme(document.documentElement.dataset.theme==='light'?'dark':'light');
 
+var lastDays=[],gRange=30;
 async function load(){
   const k=sessionStorage.getItem('ak');if(!k){show(false);return}
   try{
-    const r=await fetch('/api/stats',{headers:{'x-admin-key':k}});
+    const r=await fetch('/api/stats',{cache:'no-store',headers:{'x-admin-key':k}});
     if(r.status===401){sessionStorage.removeItem('ak');show(false);$('err').textContent='Wrong password.';return}
-    if(!r.ok)throw 0;render((await r.json()).days);show(true);
+    if(!r.ok)throw 0;lastDays=(await r.json()).days||[];render(lastDays);show(true);
   }catch(e){show(false);$('err').textContent='Could not load stats. Check the site is deployed with functions.'}
 }
-function show(on){$('app').hidden=!on;$('login').hidden=on;if(on){loadCfg();loadAdm()}}
+function show(on){const was=$('app').hidden;$('app').hidden=!on;$('login').hidden=on;if(on&&was){loadCfg();loadAdm()}}
 function render(days){
-  const G={};let vis=0,wag=0,ret=0,rounds=0,top=0;
-  days.forEach(d=>{vis+=d.visitors;top+=d.topups;for(const g in d.games){const x=d.games[g],t=G[g]||(G[g]={opens:0,rounds:0,wagered:0,returned:0});
-    for(const k in t)t[k]+=x[k]||0;wag+=x.wagered||0;ret+=x.returned||0;rounds+=x.rounds||0}});
+  const G={},cutoff=gRange===1?new Date().toISOString().slice(0,10):gRange===7?new Date(Date.now()-6*864e5).toISOString().slice(0,10):'';
+  let vis=0,wag=0,ret=0,rounds=0,top=0;
+  days.forEach(d=>{vis+=d.visitors;top+=d.topups;for(const g in d.games){const x=d.games[g];wag+=x.wagered||0;ret+=x.returned||0;rounds+=x.rounds||0;
+    if(!cutoff||d.day>=cutoff){const t=G[g]||(G[g]={opens:0,rounds:0,wagered:0,returned:0});for(const k in t)t[k]+=x[k]||0}}});
   const today=days.length?days[days.length-1]:{visitors:0,day:''};
   const house=wag-ret;
   $('cards').innerHTML=[['Visitors today',f(today.visitors)],['Visitors, 30 days',f(vis)],['Rounds played',f(rounds)],['Total wagered','$'+f(wag)],['House result',sg(house)],['Top-ups clicked',f(top)]]
@@ -198,5 +211,6 @@ $('alTest').onclick=async function(){
 };
 $('login').onsubmit=e=>{e.preventDefault();$('err').textContent='';sessionStorage.setItem('ak',$('pw').value);$('pw').value='';load()};
 $('rf').onclick=function(){load();loadAdm()};$('out').onclick=()=>{sessionStorage.removeItem('ak');show(false)};
+$('gRange').onclick=function(e){var b=e.target.closest('[data-r]');if(!b)return;gRange=+b.dataset.r;[].forEach.call($('gRange').children,function(c){c.className='sm'+(c===b?' p':'')});render(lastDays)};
 setInterval(()=>{if(!$('app').hidden){load();loadAdm()}},8000);load();
 </script></body></html>

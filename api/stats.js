@@ -31,9 +31,9 @@ module.exports = async (req, res) => {
       for (const key in h) {
         const [g, f] = key.split(":");
         if (!f) continue;
-        (games[g] || (games[g] = { opens: 0, rounds: 0, wagered: 0, returned: 0 }))[f] = h[key];
+        (games[g] || (games[g] = { opens: 0, rounds: 0, wagered: 0, returned: 0 }))[f] = Number(h[key]) || 0;
       }
-      days.push({ day, visitors: out[i * 2] || 0, topups: h.topups || 0, games });
+      days.push({ day, visitors: Number(out[i * 2]) || 0, topups: Number(h.topups) || 0, games });
     });
     res.setHeader("Cache-Control", "no-store");
     res.status(200).json({ days: days.filter((d) => d.visitors || Object.keys(d.games).length || d.topups) });
