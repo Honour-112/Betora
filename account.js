@@ -358,7 +358,7 @@ ov.innerHTML='<svg width="0" height="0" style="position:absolute" aria-hidden="t
       '<div class="ac-bal"><small>Total balance</small><span id="acBal">$0.00</span></div>'+
       '<div class="ac-two"><button class="ac-b p" id="acDep">Deposit</button><button class="ac-b" id="acWd">Withdraw</button></div>'+
     '</div>'+
-    '<div class="ac-tiles"><button class="ac-t" id="acTx">Transactions</button><button class="ac-t" id="acTop">Reset play credits</button></div>'+
+    '<div class="ac-tiles"><button class="ac-t" id="acTx">Transactions</button><button class="ac-t" id="acTop">Reset credits</button></div>'+
   '</div>'+
   '<div id="acDeposit" hidden>'+
     '<div class="dp-shell">'+
@@ -496,7 +496,7 @@ $('acDa').oninput=dep;$('acWm').oninput=wd;
 $('acDep').onclick=function(){$('acDm').textContent='';view('Deposit')};
 $('acWd').onclick=function(){$('acWmsg').textContent='';view('Withdraw')};
 $('acTx').onclick=function(){view('Hist')};
-$('acTop').onclick=function(){if(window.betoraCfg&&window.betoraCfg.reset===false)return;B().set(10000);B().toast('Play credits reset to $10,000');home()};
+$('acTop').onclick=function(){if(window.betoraCfg&&window.betoraCfg.reset===false)return;B().set(10000);B().toast('Credits reset to $10,000');home()};
 $('acOut').onclick=function(){var s=document.getElementById('authSignOut');if(s)s.click();ov.classList.remove('on')};
 $('acBack').onclick=function(){if(ov.dataset.v&&ov.dataset.v!=='Home')view('Home');else ov.classList.remove('on')};
 $('acDxClose').onclick=function(){view('Home')};
