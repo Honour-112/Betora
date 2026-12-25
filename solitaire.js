@@ -110,7 +110,7 @@ $('soBack').onclick=function(){if(G&&G.busy){B().toast('Round in progress');retu
 function open(){if(window.betoraRequireAuth&&!window.betoraUser){window.betoraRequireAuth(open);return}ov.classList.add('on');$('soBal').textContent=B().fmt(B().bal());$('soPre').hidden=!!(G&&!G.over&&G.done===false)||!!(G&&G.busy)}
 function show(on){var tr=document.querySelector('#rows .track'),ex=$('solCard');if(!tr)return;if(!on){if(ex)ex.remove();return}if(ex)return;
   var b=document.createElement('button');b.className='g';b.id='solCard';
-  b.innerHTML='<div class="cv" style="background:linear-gradient(160deg,#16a34a,#064e3b)"><span class="pv">Betora Originals</span><div class="tt">Solitaire<br>Race</div><div class="gl">🃏</div></div><div class="pl"><span class="n">'+(120+Math.floor(Math.random()*700))+'</span> playing</div>';
+  b.innerHTML='<div class="cv img-cv" style="background:linear-gradient(160deg,#16a34a,#064e3b)"><img src="/assets/games/solitaire-race.jpg" alt="Solitaire Race" loading="lazy"></div><div class="pl"><span class="n">'+(120+Math.floor(Math.random()*700))+'</span> playing</div>';
   b.onclick=open;tr.appendChild(b)}
 show(true);
 })();

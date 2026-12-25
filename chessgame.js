@@ -205,7 +205,7 @@ $('chBack').onclick=function(){if(CG&&!CG.over){if(CG.thinking)return;if(!confir
 function open(){if(window.betoraRequireAuth&&!window.betoraUser){window.betoraRequireAuth(open);return}ov.classList.add('on');$('chBal').textContent=B().fmt(B().bal())}
 function show(on){var tr=document.querySelector('#rows .track'),ex=$('chessCard');if(!tr)return;if(!on){if(ex)ex.remove();return}if(ex)return;
   var b=document.createElement('button');b.className='g';b.id='chessCard';
-  b.innerHTML='<div class="cv" style="background:linear-gradient(160deg,#a8743f,#3b2616)"><span class="pv">Betora Originals</span><div class="tt">Chess<br>Stress</div><div class="gl">\u265E\uFE0E</div></div><div class="pl"><span class="n">'+(120+Math.floor(Math.random()*700))+'</span> playing</div>';
+  b.innerHTML='<div class="cv img-cv" style="background:linear-gradient(160deg,#a8743f,#3b2616)"><img src="/assets/games/chess-stress.jpg" alt="Chess Stress" loading="lazy"></div><div class="pl"><span class="n">'+(120+Math.floor(Math.random()*700))+'</span> playing</div>';
   b.onclick=open;tr.appendChild(b)}
 show(true);
 })();
