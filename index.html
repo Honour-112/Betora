@@ -642,7 +642,7 @@ ROWS.forEach(function(r){
   ab[1].onclick=function(){tr.scrollBy({left:tr.clientWidth*.8,behavior:'smooth'})};
   r[2].forEach(function(g){
     var n=20+Math.floor(Math.random()*900),b=document.createElement('button');b.className='g';
-    b.innerHTML='<div class="cv img-cv'+(g[7]?' fit':'')+'" style="background:linear-gradient(160deg,'+g[3]+','+g[4]+')">'+(g[7]?'<span class="pv">'+g[2]+'</span>':'')+'<img src="'+g[5]+'" alt="'+g[0]+' '+g[1]+'" loading="lazy"></div><div class="pl"><span class="n">'+fmt(n)+'</span> playing</div>';
+    b.innerHTML='<div class="cv img-cv" style="background:linear-gradient(160deg,'+g[3]+','+g[4]+')">'+(g[7]?'<span class="pv">'+g[2]+'</span>':'')+'<img src="'+g[5]+'" alt="'+g[0]+' '+g[1]+'" loading="lazy"></div><div class="pl"><span class="n">'+fmt(n)+'</span> playing</div>';
     counts.push([b.querySelector('.n'),n]);
     b.onclick=function(){var fn=g[6]==='mines'?openMines:g[6]==='bottle'?openBottle:g[6]==='dice'?openDice:g[6]==='coin'?openCoin:g[6]==='crash'?openCrash:null;if(fn){if(window.betoraRequireAuth)window.betoraRequireAuth(fn);else fn()}else toast(g[0]+' '+g[1]+' is coming soon')};
     tr.appendChild(b);
