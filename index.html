@@ -44,10 +44,11 @@ main{margin-left:64px;padding:24px 24px 60px;max-width:1500px}
 .track{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;padding-bottom:4px}
 .track::-webkit-scrollbar{display:none}
 .g{flex:0 0 clamp(138px,13vw,170px);scroll-snap-align:start;text-align:left}
-.cv{position:relative;aspect-ratio:.74;border-radius:14px;overflow:hidden;border:1px solid #ffffff22;display:flex;flex-direction:column;align-items:center;padding-top:30px;transition:transform .15s}
-.cv.img-cv{padding-top:0;background:#111215}
+.cv{position:relative;aspect-ratio:.68;border-radius:14px;overflow:hidden;border:1px solid #ffffff22;display:flex;flex-direction:column;align-items:center;padding-top:30px;transition:transform .15s}
+.cv.img-cv{padding-top:0;background:#111215;border:0}
 .cv.img-cv::after{display:none}
-.cv.img-cv img{width:100%;height:100%;object-fit:cover;display:block}
+.cv.img-cv img{width:100%;height:100%;object-fit:cover;object-position:center;display:block}
+.cv.img-cv.fit{border:1px solid #ffffff22}
 .cv.img-cv.fit img{object-fit:contain}
 .g:hover .cv{transform:translateY(-4px)}
 .cv::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#ffffff1f 0%,transparent 40%,#0006 100%);pointer-events:none}
@@ -613,9 +614,9 @@ var ROWS=[
  ['Games','🎲',[
   ['Sky','Jet','Betora Originals','#1a1a1f','#0c0c0f','/assets/games/sky-jet.jpg','crash',1],
   ['Lucky','Mines','Betora Originals','#0536a8','#021754','/assets/games/lucky-mines.jpg','mines',1],
-  ['Spin da’','Bottle','Betora Originals','#8a4b1c','#2a140a','/assets/games/spin-da-bottle.jpg','bottle',0],
-  ['Dice','Roll','Betora Originals','#5b3df5','#1d1255','/assets/games/dice-roll.jpg','dice',0],
-  ['Coin','Flip','Betora Originals','#ffc83d','#a65a00','/assets/games/coin-flip.jpg','coin',0]]]
+  ['Spin da’','Bottle','Betora Originals','#8a4b1c','#2a140a','/assets/games/spin-da-bottle.png','bottle',0],
+  ['Dice','Roll','Betora Originals','#5b3df5','#1d1255','/assets/games/dice-roll.png','dice',0],
+  ['Coin','Flip','Betora Originals','#ffc83d','#a65a00','/assets/games/coin-flip.png','coin',0]]]
 ];
 var rows=$('rows'),counts=[];
 ROWS.forEach(function(r){
