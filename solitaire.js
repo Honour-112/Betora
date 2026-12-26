@@ -108,6 +108,7 @@ $('soGo').onclick=start;$('soFin').onclick=finish;
 [].forEach.call(document.querySelectorAll('.so-stake [data-v]'),function(b){b.onclick=function(){$('soStake').value=b.dataset.v}});
 $('soBack').onclick=function(){if(G&&G.busy){B().toast('Round in progress');return}if(G&&!G.done){if(!confirm('Leave now? Your round ends with your current score.'))return;finish();return}ov.classList.remove('on')};
 function open(){if(window.betoraRequireAuth&&!window.betoraUser){window.betoraRequireAuth(open);return}ov.classList.add('on');$('soBal').textContent=B().fmt(B().bal());$('soPre').hidden=!!(G&&!G.over&&G.done===false)||!!(G&&G.busy)}
+window.betoraOpenSolitaire=open;
 function show(on){var tr=document.querySelector('#rows .track'),ex=$('solCard');if(!tr)return;if(!on){if(ex)ex.remove();return}if(ex)return;
   var b=document.createElement('button');b.className='g';b.id='solCard';
   b.innerHTML='<div class="cv img-cv" style="background:linear-gradient(160deg,#16a34a,#064e3b)"><img src="/assets/games/solitaire-race.png" alt="Solitaire Race" loading="lazy"></div><div class="pl"><span class="n">'+(120+Math.floor(Math.random()*700))+'</span> playing</div>';

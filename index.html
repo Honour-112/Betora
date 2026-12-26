@@ -607,7 +607,22 @@ function topup(){if(window.betoraCfg&&window.betoraCfg.reset===false)return;setB
 $('reset').onclick=topup;
 $('free').onclick=function(){if(window.betoraOpenDeposit)window.betoraOpenDeposit();else if(window.betoraRequireAuth)window.betoraRequireAuth(function(){if(window.betoraOpenDeposit)window.betoraOpenDeposit()})};
 [].forEach.call(document.querySelectorAll('[data-soon]'),function(b){b.onclick=function(){toast(b.dataset.soon+' coming soon')}});
-document.querySelector('[data-open]').onclick=function(){if(window.betoraRequireAuth)window.betoraRequireAuth(openMines);else openMines()};
+(function(){
+  var picks=[
+    ['Play Sky Jet',function(){openCrash()}],
+    ['Play Lucky Mines',function(){openMines()}],
+    ['Play Spin da’ Bottle',function(){openBottle()}],
+    ['Play Dice Roll',function(){openDice()}],
+    ['Play Coin Flip',function(){openCoin()}],
+    ['Play Solitaire Race',function(){if(window.betoraOpenSolitaire)window.betoraOpenSolitaire();else if($('solCard'))$('solCard').click()}],
+    ['Play Chess Stress',function(){if(window.betoraOpenChess)window.betoraOpenChess();else if($('chessCard'))$('chessCard').click()}]
+  ];
+  var p=picks[Math.floor(Math.random()*picks.length)],btn=document.querySelector('[data-open]');
+  if(btn){
+    btn.textContent=p[0];
+    btn.onclick=function(){if(window.betoraRequireAuth)window.betoraRequireAuth(p[1]);else p[1]()};
+  }
+})();
 
 /* data: [line1, line2, provider, c1, c2, img, key, fit] */
 var ROWS=[

@@ -203,6 +203,7 @@ $('chRes').onclick=function(){if(CG&&!CG.over&&confirm('Resign this game? You wi
 [].forEach.call(document.querySelectorAll('.ch-st [data-v]'),function(b){b.onclick=function(){$('chStake').value=b.dataset.v}});
 $('chBack').onclick=function(){if(CG&&!CG.over){if(CG.thinking)return;if(!confirm('Leave now? This counts as resigning and you will lose your stake.'))return;endGame('resign')}ov.classList.remove('on')};
 function open(){if(window.betoraRequireAuth&&!window.betoraUser){window.betoraRequireAuth(open);return}ov.classList.add('on');$('chBal').textContent=B().fmt(B().bal())}
+window.betoraOpenChess=open;
 function show(on){var tr=document.querySelector('#rows .track'),ex=$('chessCard');if(!tr)return;if(!on){if(ex)ex.remove();return}if(ex)return;
   var b=document.createElement('button');b.className='g';b.id='chessCard';
   b.innerHTML='<div class="cv img-cv" style="background:linear-gradient(160deg,#a8743f,#3b2616)"><img src="/assets/games/chess-stress.png" alt="Chess Stress" loading="lazy"></div><div class="pl"><span class="n">'+(120+Math.floor(Math.random()*700))+'</span> playing</div>';
