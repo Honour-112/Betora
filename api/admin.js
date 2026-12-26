@@ -132,6 +132,16 @@ module.exports = async (req, res) => {
         return res.status(200).json({ ok: true, withdrawalsOn: b.withdrawals });
       }
 
+      if (b.clearStats) {
+        const cmds = [["DEL", "cfg:alert:cd"]];
+        for (let i = 0; i < 40; i++) {
+          const d = new Date(Date.now() - i * 864e5).toISOString().slice(0, 10);
+          cmds.push(["DEL", "v:" + d], ["DEL", "g:" + d]);
+        }
+        await redis(cmds);
+        return res.status(200).json({ ok: true });
+      }
+
       if (typeof b.resetOn === "boolean") {
         const cmds = [["SET", "cfg:reset", b.resetOn ? "1" : "0"]];
         if (!b.resetOn) {

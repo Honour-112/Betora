@@ -44,7 +44,7 @@ html[data-theme=light] .alert-box small{color:#b91c1c}
 </style></head><body>
 <form id="login"><h1>Bet<b>ora</b> admin</h1><input id="pw" type="password" placeholder="Admin password" autocomplete="current-password" aria-label="Admin password"><div id="err" role="alert"></div><button class="p">Sign in</button></form>
 <div id="app" hidden>
- <div class="bar"><h1>Bet<b>ora</b> admin</h1><span class="sp"></span><span class="mute" id="upd"></span><button id="themeBtn" aria-label="Toggle theme">☀️</button><button id="rf">Refresh</button><button id="out">Sign out</button></div>
+ <div class="bar"><h1>Bet<b>ora</b> admin</h1><span class="sp"></span><span class="mute" id="upd"></span><button id="themeBtn" aria-label="Toggle theme">☀️</button><button id="clrStats">Clear stats</button><button id="rf">Refresh</button><button id="out">Sign out</button></div>
  <p id="admErr" class="neg" style="margin-bottom:12px" hidden></p>
  <div class="alert-box" id="alBanner" hidden>
   <div><b>🚨 ALERT: users are winning a lott!</b><small id="alBannerTxt"></small></div>
@@ -115,7 +115,7 @@ async function load(){
 }
 function show(on){const was=$('app').hidden;$('app').hidden=!on;$('login').hidden=on;if(on&&was){loadCfg();loadAdm()}}
 function render(days){
-  const G={},cutoff=gRange===1?new Date().toISOString().slice(0,10):gRange===7?new Date(Date.now()-6*864e5).toISOString().slice(0,10):'';
+  const G={crash:{opens:0,rounds:0,wagered:0,returned:0},mines:{opens:0,rounds:0,wagered:0,returned:0},bottle:{opens:0,rounds:0,wagered:0,returned:0},dice:{opens:0,rounds:0,wagered:0,returned:0},coin:{opens:0,rounds:0,wagered:0,returned:0},solitaire:{opens:0,rounds:0,wagered:0,returned:0},chess:{opens:0,rounds:0,wagered:0,returned:0}},cutoff=gRange===1?new Date().toISOString().slice(0,10):gRange===7?new Date(Date.now()-6*864e5).toISOString().slice(0,10):'';
   let vis=0,wag=0,ret=0,rounds=0,top=0;
   days.forEach(d=>{vis+=d.visitors;top+=d.topups;for(const g in d.games){const x=d.games[g];wag+=x.wagered||0;ret+=x.returned||0;rounds+=x.rounds||0;
     if(!cutoff||d.day>=cutoff){const t=G[g]||(G[g]={opens:0,rounds:0,wagered:0,returned:0});for(const k in t)t[k]+=x[k]||0}}});
@@ -211,6 +211,7 @@ $('alTest').onclick=async function(){
 };
 $('login').onsubmit=e=>{e.preventDefault();$('err').textContent='';sessionStorage.setItem('ak',$('pw').value);$('pw').value='';load()};
 $('rf').onclick=function(){load();loadAdm()};$('out').onclick=()=>{sessionStorage.removeItem('ak');show(false)};
+$('clrStats').onclick=function(){if(!confirm('Reset all visitors, daily, and game stats to 0?'))return;$('clrStats').disabled=true;postAdmin({clearStats:true}).then(function(){load();loadAdm()}).catch(function(e){alert(e.message)}).then(function(){$('clrStats').disabled=false})};
 $('gRange').onclick=function(e){var b=e.target.closest('[data-r]');if(!b)return;gRange=+b.dataset.r;[].forEach.call($('gRange').children,function(c){c.className='sm'+(c===b?' p':'')});render(lastDays)};
 setInterval(()=>{if(!$('app').hidden){load();loadAdm()}},8000);load();
 </script></body></html>
